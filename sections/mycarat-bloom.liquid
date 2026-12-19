@@ -1,0 +1,129 @@
+{{ 'bloom.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  @font-face { font-family: 'Bloom Serif'; src: url('{{ 'bloom-serif-normal.woff2' | asset_url }}') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Bloom Serif'; src: url('{{ 'bloom-serif-italic.woff2' | asset_url }}') format('woff2'); font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Bloom Sans'; src: url('{{ 'bloom-sans.woff2' | asset_url }}') format('woff2'); font-weight: 100 900; font-display: swap; }
+  #Bloom-{{ section.id }} {
+    --edit-art: url('{{ 'bloom-edit.webp' | asset_url }}');
+    --wallet-art: url('{{ 'bloom-treasures.webp' | asset_url }}');
+    --plum: {{ section.settings.accent }};
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign categories = 'Rings,Earrings,Pendants,Bracelets' | split: ','
+  assign treasures = 'Metal balls,Gold coins,Diamond purse,Solitaire' | split: ','
+  assign balances = '2.40 g,5 coins,0.32 ct,0.75 ct' | split: ','
+  assign edit_id = 'Edit-' | append: section.id
+  assign edit_url = '#' | append: edit_id
+-%}
+{%- capture arrow -%}
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+{%- endcapture -%}
+{%- capture flower -%}
+  <svg aria-hidden="true" viewBox="-51 -51 102 102" fill="currentColor" stroke="currentColor" stroke-width=".75">
+    {% for petal in (0..9) %}
+      <path transform="rotate({{ petal | times: 36 }})" d="M0 1 C-21 -29 -12 -48 0 -48 S21 -29 0 1Z M0 -4 Q3 -21 0 -37" fill-opacity=".25"/>
+    {% endfor %}
+    <circle r="5"/>
+  </svg>
+{%- endcapture -%}
+
+<mc-bloom class="bloom" id="Bloom-{{ section.id }}">
+  {% unless section.settings.hide_header %}
+    <header class="bloom__bar">
+      <a class="bloom__jump" href="#{{ edit_id }}" aria-label="{{ 'bloom.edit' | t }}">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 9 5-6h8l5 6-9 12L3 9Zm0 0h18M8 3l-1 6 5 12 5-12-1-6M7 9l5-6 5 6"/></svg>
+        <span>Jewellery</span>
+      </a>
+      <a class="bloom__brand" href="{{ routes.root_url }}">{{ brand | escape }}</a>
+      <a class="bloom__jump" href="#Wallet-{{ section.id }}"><i class="bloom__asset bloom__asset--2" aria-hidden="true"></i>{{ 'bloom.wallet' | t }}</a>
+    </header>
+  {% endunless %}
+  <div class="bloom__campaign">
+    <div class="bloom__spread">
+      <div class="bloom__copy">
+        <p class="bloom__eyebrow">{{ section.settings.kicker | escape }}</p>
+        <h1>{{ section.settings.title | escape }} <em>{{ section.settings.accent_title | escape }}</em></h1>
+        <a class="bloom__cta" href="{{ section.settings.hero_link | default: edit_url | escape }}">{{ section.settings.button | escape }} {{ arrow }}</a>
+      </div>
+      <div class="bloom__arch">
+        {% if section.settings.image != blank %}
+          {{ section.settings.image | image_url: width: 1400 | image_tag: widths: '360, 540, 720, 960, 1400', sizes: '(min-width: 990px) 40vw, 54vw', fetchpriority: 'high', loading: 'eager' }}
+        {% else %}
+          <img src="{{ 'bloom-portrait.webp' | asset_url }}" width="508" height="1024" alt="A floral diamond ring beside a lilac cosmos flower" fetchpriority="high">
+        {% endif %}
+      </div>
+      <span class="bloom__flower bloom__flower--top">{{ flower }}</span>
+      <span class="bloom__flower bloom__flower--low">{{ flower }}</span>
+      <span class="bloom__flower bloom__flower--small">{{ flower }}</span>
+    </div>
+  </div>
+
+  <section id="{{ edit_id }}" class="bloom__edit" aria-labelledby="EditTitle-{{ section.id }}">
+    <h2 id="EditTitle-{{ section.id }}">{{ section.settings.edit_heading | escape }}</h2>
+    <div class="bloom__categories">
+      {% for category in categories %}
+        {% assign key = category | downcase | append: '_link' %}
+        {% assign target = section.settings[key] %}
+        {% if target != blank %}
+          <a class="bloom__category" href="{{ target | escape }}">
+        {% else %}
+          <button class="bloom__category" type="button" data-preview="{{ forloop.index }}" aria-haspopup="dialog">
+        {% endif %}
+            <span class="bloom__photo bloom__photo--{{ forloop.index }}" aria-hidden="true"></span>
+            <span>{{ category }}</span>
+        {% if target != blank %}</a>{% else %}</button>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="bloom__wallet" id="Wallet-{{ section.id }}" aria-labelledby="WalletTitle-{{ section.id }}">
+    <div class="bloom__wallet-title">
+      <h2 id="WalletTitle-{{ section.id }}">{{ section.settings.wallet_heading | escape }}</h2>
+      <span>{{ 'bloom.sample' | t }}</span>
+    </div>
+    <ul>
+      {% for treasure in treasures %}
+        <li><i class="bloom__asset bloom__asset--{{ forloop.index }}" aria-hidden="true"></i>
+          <span>{{ treasure }}</span><strong>{{ balances[forloop.index0] }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <footer class="bloom__foot">
+    <span>{{ brand | escape }}</span>
+    <a href="#Bloom-{{ section.id }}">{{ 'bloom.back' | t }} <span aria-hidden="true">↑</span></a>
+  </footer>
+  <dialog class="bloom__dialog" aria-labelledby="BloomCategory-{{ section.id }}">
+    <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+    <div class="bloom__photo" aria-hidden="true"></div>
+    <h2 id="BloomCategory-{{ section.id }}"></h2>
+  </dialog>
+</mc-bloom>
+
+<script src="{{ 'bloom.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "My Carat Bloom",
+  "settings": [
+    { "type": "checkbox", "id": "hide_header", "label": "Hide brand header", "default": false },
+    { "type": "image_picker", "id": "image", "label": "Portrait photograph" },
+    { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "The ring edit" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Love in" },
+    { "type": "text", "id": "accent_title", "label": "Italic heading", "default": "bloom" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#633b74" },
+    { "type": "text", "id": "button", "label": "Button label", "default": "Explore the edit" },
+    { "type": "url", "id": "hero_link", "label": "Button link", "info": "Leave blank to jump to the jewellery edit on this page." },
+    { "type": "text", "id": "edit_heading", "label": "Jewellery heading", "default": "A little everyday joy" },
+    { "type": "header", "content": "Category destinations", "info": "Without a link, each photograph opens in a preview." },
+    { "type": "url", "id": "rings_link", "label": "Rings" },
+    { "type": "url", "id": "earrings_link", "label": "Earrings" },
+    { "type": "url", "id": "pendants_link", "label": "Pendants" },
+    { "type": "url", "id": "bracelets_link", "label": "Bracelets" },
+    { "type": "text", "id": "wallet_heading", "label": "Wallet heading", "default": "My wallet" }
+  ],
+  "presets": [{ "name": "My Carat Bloom" }]
+}
+{% endschema %}

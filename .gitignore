@@ -1,0 +1,8 @@
+.shopify/
+.theme-check-cache/
+node_modules/
+*.zip
+.env
+.env.*
+.DS_Store
+Thumbs.db

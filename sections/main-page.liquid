@@ -1,0 +1,8 @@
+<article class="mc-page">
+  <a href="{{ routes.root_url }}">{{ settings.brand_name | default: shop.name | escape }}</a>
+  <h1>{{ page.title | escape }}</h1>
+  {{ page.content }}
+</article>
+{% schema %}
+{ "name": "Page", "settings": [] }
+{% endschema %}

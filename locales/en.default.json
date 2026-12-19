@@ -1,0 +1,10 @@
+{
+  "bloom": {
+    "wallet": "Wallet",
+    "menu": "Menu",
+    "edit": "The jewellery edit",
+    "collection": "Explore the edit",
+    "sample": "Sample balances",
+    "back": "Back to top"
+  }
+}
