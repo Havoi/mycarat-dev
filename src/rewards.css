@@ -1,0 +1,98 @@
+/* A single wallet currency. The four objects are different controls elsewhere. */
+.bloom-object {display:inline-block;flex:none;aspect-ratio:1;background-image:var(--treasures);background-size:200% 200%;background-repeat:no-repeat;vertical-align:middle;pointer-events:none}
+.bloom-metal {background-position:left top}
+.bloom-coins {background-position:right top}
+.bloom-purse {background-position:left bottom}
+.bloom-diamond {background-position:right bottom}
+.goldback-page {max-width:1110px;padding-bottom:clamp(48px,9vw,110px)}
+.wallet-head {display:flex;gap:14px;align-items:center;justify-content:space-between;margin:clamp(20px,3.2vw,48px) 0 clamp(19px,3vw,34px)}
+.wallet-head h1,.reward-poster h1 {font:500 clamp(2.4rem,5vw,4.7rem)/1.02 var(--display);letter-spacing:-.045em;color:var(--ink)}
+.wallet-head em,.reward-poster em {color:var(--wine)}
+.preview-tag {flex:none;color:var(--muted);font:500 .72rem/1.2 var(--sans);letter-spacing:.02em}
+.wallet-layout {display:grid;grid-template-columns:1fr;gap:28px}
+.goldback-card,.member-card,.reward-poster {position:relative;isolation:isolate;overflow:hidden}
+.goldback-card,.reward-poster {background:radial-gradient(ellipse at 93% 88%,#fce4d5 0,transparent 52%),linear-gradient(112deg,#f0e3fb 4%,#f8edf7 63%,#ffe9dd);border-radius:26px}
+.goldback-card {padding:clamp(22px,4vw,42px);display:flex;flex-direction:column;align-items:flex-start;color:var(--ink)}
+.goldback-card>p {font-size:.875rem;font-weight:530}
+.coin-portrait {position:absolute;right:2%;width:42%;top:5%;z-index:-1;max-width:215px}
+.coin-portrait .bloom-coins,.reward-poster .bloom-coins {width:100%;filter:drop-shadow(0 12px 7px #7f451c23)}
+.coin-portrait .icon {position:absolute;top:16%;right:16%;color:#a06c33}
+.coin-portrait .icon:last-child {top:12%;right:12%;color:#ba8440}
+.wallet-balance {display:block;margin:7px 0 2px;font:500 clamp(2.95rem,7vw,4.6rem)/1.08 var(--display);letter-spacing:-.05em;font-variant-numeric:lining-nums}
+.wallet-points,.reward-note,.reward-history small,.wallet-hint p,.reward-threshold {font:400 clamp(.79rem,1.25vw,.9rem)/1.5 var(--sans);color:var(--muted)}
+.goldback-card .button,.reward-poster .button,.redeem-panel .button {display:inline-flex;gap:12px;margin-top:clamp(22px,4vw,40px);font-size:.9rem}
+.wallet-hint {margin:16px 2px 0}
+.wallet-hint .text-link,.wallet-back,.wallet-applied,.earn-link,.reward-earn .text-link {display:inline-flex;align-items:center;gap:4px;font-weight:530;font-size:.86rem;min-height:40px;text-decoration:none}
+.wallet-back {color:var(--muted);margin-left:-1px}
+.wallet-applied {margin-top:12px;color:var(--wine);gap:6px}
+.wallet-applied .icon:last-child {margin-left:5px}
+.activity h2,.reward-how h2,.reward-earn h2 {font:550 clamp(1.88rem,3vw,2.5rem)/1.1 var(--display);letter-spacing:-.025em}
+.activity-switch {display:flex;align-items:center;gap:8px;margin:13px 0 9px}
+.activity-switch button,.reward-tiers button {background:none;border:1px solid var(--line);border-radius:30px;color:var(--muted);font:500 .82rem/1.15 var(--sans);min-height:41px;padding:8px 17px}
+.activity-switch button[aria-pressed=true],.reward-tiers button[aria-pressed=true] {background:#f1e7f7;border-color:var(--wine);color:var(--garnet)}
+.reward-history {list-style:none;margin:0 0 18px;padding:0}
+.reward-row {display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;padding:17px 0;border-bottom:1px solid var(--line);font-size:.905rem}
+.reward-row>div:last-child {text-align:right;color:var(--wine);font-variant-numeric:tabular-nums}
+.reward-history strong {font-weight:570;display:block;line-height:1.32}
+.reward-history small {display:block;font-size:.745rem;margin-top:4px}
+.reward-glyph {display:grid;place-items:center;width:36px;height:36px;color:#965718;border-radius:50%;background:#fbead7}
+.reward-glyph--spent {background:#f2e7f7;color:var(--wine)}
+.member-card .bloom-coins {position:absolute;width:26%;right:4%;top:5%;z-index:-1}
+.member-card p strong {font-size:1.35rem;font-weight:550}
+.member-card .button {gap:9px}
+.redeem-panel .panel-body>.bloom-object {width:94px;margin:0 0 18px}
+.redeem-form {display:grid;gap:14px;font-size:.94rem}
+.redeem-max,.redeem-field,.redeem-math p,.reward-math p {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.redeem-max {background:linear-gradient(112deg,#f0e3fb,#ffe9dd);border-radius:16px;padding:12px 18px}
+.redeem-max strong {display:block;font-size:1.65rem}
+.redeem-max .bloom-coins {width:80px}
+.redeem-field,.reward-earn input {border:1px solid #ae93b6;border-radius:14px;background:white;padding:3px 14px;font-size:1.16rem}
+.redeem-field:focus-within {outline:2px solid var(--wine);outline-offset:2px}
+.redeem-field input {flex:1;min-width:0;background:transparent;border:0;color:inherit;height:46px;outline:0;font:inherit}
+.redeem-field .link-button {font-size:.9rem}
+.redeem-form .button {margin:3px 0}
+.redeem-math p,.reward-math p {padding:6px 0}
+.redeem-math p:last-child {border-top:1px solid var(--line);margin-top:6px;padding-top:14px;font-size:1.07rem}
+.purchase-options .bag-reward-link {display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-size:.94rem}
+.bag-reward-link small {display:block;color:var(--wine);font-weight:500;font-size:.82rem}
+.bag-reward-link .bloom-coins {width:46px}
+.reward-buttons {display:flex;gap:10px}
+.commerce-summary .earn-link {font-size:.855rem;color:var(--wine);gap:6px}
+.commerce-summary .reward-math {font-size:.86rem;margin-top:10px}
+.reward-math p:last-child {color:var(--wine)}
+.rewards-spread {display:grid;gap:28px;margin-top:24px;align-items:start}
+.reward-poster {padding:clamp(22px,4vw,42px)}
+.reward-poster h1 {margin:10px 0 15px;max-width:5em;font-style:normal}
+.reward-poster p:not(.value-kicker) {font-size:.96rem;width:min(66%,320px);line-height:1.5}
+.reward-poster .bloom-coins {position:absolute;width:39%;right:1%;bottom:10%;z-index:-1}
+.reward-earn {display:flex;flex-direction:column;gap:12px;align-items:start}
+.reward-earn p,.reward-how li {font-size:.95rem;color:var(--muted)}
+.reward-earn label {font-weight:530;font-size:.875rem;margin-top:5px}
+.reward-earn input {width:100%;padding:13px;color:var(--ink)}
+.reward-tiers {display:grid;gap:9px;grid-template-columns:repeat(3,1fr);width:100%}
+.reward-tiers button {border-radius:16px;padding:11px 6px}
+.reward-tiers strong {display:block;font-weight:550;font-size:1.18rem;margin-top:5px}
+.earn-result {width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:16px 18px;background:var(--surface);border-radius:16px;color:var(--wine);font-size:.9rem}
+.earn-result strong {font:600 1.32rem var(--sans)}
+.earn-result small {color:var(--muted);grid-column:2;text-align:right}
+.reward-how .reward-note {margin:18px 0}
+@media(min-width:760px) {
+  .wallet-layout,.rewards-spread {grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,90px)}
+  .reward-earn {grid-column:2;grid-row:1/span 2}
+  .rewards-spread {row-gap:38px;margin-top:36px}
+  .reward-poster h1 {font-size:clamp(3.1rem,5vw,4rem)}
+}
+@media(max-width:375px) {
+  .wallet-head h1 {font-size:clamp(1.75rem,9vw,2.25rem)}
+  .reward-row {grid-template-columns:28px 1fr auto;gap:8px;font-size:.82rem}
+  .reward-glyph {width:28px;height:28px}
+  .reward-history small {font-size:.7rem}
+  .activity-switch button {padding:8px 14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .coin-portrait .bloom-coins {animation:coin-enter .5s cubic-bezier(.2,.75,.22,1) both}
+  .coin-portrait .icon {animation:coin-glint .65s .36s ease-out both}
+  .coin-portrait .icon:last-child {animation-delay:.5s}
+  @keyframes coin-enter {from {translate:0 7px;rotate:4deg;opacity:0}}
+  @keyframes coin-glint {from {scale:.2;opacity:0} 66% {scale:1.25}}
+}

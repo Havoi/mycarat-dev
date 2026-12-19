@@ -1,0 +1,16 @@
+<div class="shell native-catalogue"{% if collections.size == 0 %} data-entry="shop"{% endif %}>
+  <h1>Collections</h1>
+  {% paginate collections by 24 %}
+    <div class="native-grid">
+      {% for item in collections %}
+        {% render 'collection-card', item: item %}
+      {% else %}
+        <a class="button" href="#/shop">Explore the shop</a>
+      {% endfor %}
+    </div>
+    {% if paginate.pages > 1 %}<nav aria-label="Pages">{{ paginate | default_pagination }}</nav>{% endif %}
+  {% endpaginate %}
+</div>
+{% schema %}
+{"name":"Collections","settings":[]}
+{% endschema %}

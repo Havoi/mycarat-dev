@@ -1,0 +1,9 @@
+<a class="native-card" href="{{ item.url | escape }}">
+  {% if item.featured_image %}
+    {{ item.featured_image | image_url: width: 750 | image_tag: widths: '220, 360, 540, 750', sizes: '(min-width: 960px) 23vw, 46vw', loading: 'lazy' }}
+  {% elsif item.image %}
+    {{ item.image | image_url: width: 750 | image_tag: widths: '220, 360, 540, 750', sizes: '(min-width: 960px) 23vw, 46vw', loading: 'lazy' }}
+  {% endif %}
+  <h2>{{ item.title | escape }}</h2>
+  {% if item.price %}<span>{{ item.price | money }}</span>{% endif %}
+</a>

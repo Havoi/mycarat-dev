@@ -3,3 +3,9 @@
 .gitignore
 README.md
 *.zip
+src/*
+tests/*
+scripts/*
+node_modules/*
+package*.json
+.gitattributes

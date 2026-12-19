@@ -1,0 +1,17 @@
+<div class="shell native-catalogue" data-native-collection="{{ collection.handle | escape }}"{% if collection.products.size == 0 %} data-empty{% endif %}>
+  <h1>{{ collection.title | escape }}</h1>
+  {% if collection.description != blank %}<div class="native-copy">{{ collection.description }}</div>{% endif %}
+  {% paginate collection.products by 24 %}
+    <div class="native-grid">
+      {% for item in collection.products %}
+        {% render 'collection-card', item: item %}
+      {% else %}
+        <a class="button" href="#/table/all">Browse the jewellery preview</a>
+      {% endfor %}
+    </div>
+    {% if paginate.pages > 1 %}<nav aria-label="Pages">{{ paginate | default_pagination }}</nav>{% endif %}
+  {% endpaginate %}
+</div>
+{% schema %}
+{"name":"Collection","settings":[]}
+{% endschema %}

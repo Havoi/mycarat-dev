@@ -1,0 +1,29 @@
+{%- assign chosen_variant = product.selected_or_first_available_variant -%}
+{%- assign piece_photo = chosen_variant.featured_image | default: product.featured_image -%}
+<article class="shell native-product" data-native-product="{{ product.handle | escape }}" data-variant="{{ chosen_variant.id }}">
+  {% if piece_photo %}
+    {{ piece_photo | image_url: width: 1440 | image_tag: widths: '360, 540, 720, 960, 1440', sizes: '(min-width: 800px) 50vw, 100vw', fetchpriority: 'high' }}
+  {% endif %}
+  <div>
+    <h1>{{ product.title | escape }}</h1>
+    <p>{{ chosen_variant.price | default: product.price | money }}</p>
+    {% unless product.has_only_default_variant %}
+      <div class="native-variants">
+        {% for option in product.variants %}
+          <a href="{{ product.url }}?variant={{ option.id }}"{% if chosen_variant.id == option.id %} aria-current="true"{% endif %}>
+            {{ option.title | escape }} · {{ option.price | money }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endunless %}
+    <div class="native-copy">{{ product.description }}</div>
+    <div class="actions">
+      <a class="button" href="#/consult?reference={{ product.handle | url_encode }}">Consult a jeweller</a>
+      <a class="text-link" href="#/custom?reference={{ product.handle | url_encode }}">Request a variation</a>
+    </div>
+    <p class="reward-note">For the interactive preview, select a piece from the <a class="text-link" href="#/shop">Bloom collection</a>.</p>
+  </div>
+</article>
+{% schema %}
+{"name":"Product","settings":[]}
+{% endschema %}

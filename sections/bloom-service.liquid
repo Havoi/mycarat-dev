@@ -1,0 +1,155 @@
+{%- case section.settings.journey -%}
+  {%- when 'wallet' -%}
+    {%- assign heading = 'GoldBack wallet' -%}
+    {%- assign description = 'View your available GoldBack, earning history and redemptions.' -%}
+  {%- when 'services/goldback' -%}
+    {%- assign heading = 'GoldBack rewards' -%}
+    {%- assign description = 'Explore membership tiers and estimate your rewards.' -%}
+  {%- when 'services/exchange' -%}
+    {%- assign heading = 'Exchange gold' -%}
+    {%- assign description = 'Get a first estimate for your old gold and request a valuation.' -%}
+  {%- when 'customise-price' -%}
+    {%- assign heading = 'Customise price' -%}
+    {%- assign description = 'Try gold purities and diamond grades within your budget.' -%}
+  {%- when 'customise-design' -%}
+    {%- assign heading = 'Customise design' -%}
+    {%- assign description = 'Choose a piece, try an engraving or start with a sketch.' -%}
+  {%- when 'custom' -%}
+    {%- assign heading = 'Bespoke jewellery' -%}
+    {%- assign description = 'Bring a reference or tell us about a piece you have in mind.' -%}
+  {%- when 'consult' -%}
+    {%- assign heading = 'Consult a jeweller' -%}
+    {%- assign description = 'Choose a topic and a time to speak with a jewellery specialist.' -%}
+  {%- when 'services/appointment' -%}
+    {%- assign heading = 'Book an appointment' -%}
+    {%- assign description = 'Choose how and when you would like to meet.' -%}
+  {%- when 'services' -%}
+    {%- assign heading = 'Boutique services' -%}
+    {%- assign description = 'Find help with sizing, exchange, personalisation and rewards.' -%}
+  {%- when 'services/guide' -%}
+    {%- assign heading = 'Jewellery guide' -%}
+    {%- assign description = 'Choose a size and learn about metal, stones and certification.' -%}
+  {%- when 'gifts' -%}
+    {%- assign heading = 'Gift finder' -%}
+    {%- assign description = 'Choose by occasion, style and budget.' -%}
+  {%- when 'finder' -%}
+    {%- assign heading = 'Find your style' -%}
+    {%- assign description = 'Discover a selection based on what you love to wear.' -%}
+  {%- when 'shop' -%}
+    {%- assign heading = 'Shop jewellery' -%}
+    {%- assign description = 'Explore jewellery by piece, collection, style and occasion.' -%}
+  {%- when 'shortlist' -%}
+    {%- assign heading = 'Saved pieces' -%}
+    {%- assign description = 'Revisit and compare your favourite pieces.' -%}
+  {%- when 'quotes' -%}
+    {%- assign heading = 'Saved quotes' -%}
+    {%- assign description = 'Compare prices and see which choices changed each quote.' -%}
+  {%- when 'account' -%}
+    {%- assign heading = 'Your account' -%}
+    {%- assign description = 'Find saved quotes, preferences, designs and preview orders.' -%}
+  {%- when 'orders' -%}
+    {%- assign heading = 'Orders and requests' -%}
+    {%- assign description = 'Check a preview order or revisit a saved request.' -%}
+  {%- when 'care' -%}
+    {%- assign heading = 'Customer care' -%}
+    {%- assign description = 'Find answers about delivery, returns, sizing and repairs.' -%}
+  {%- when 'journal' -%}
+    {%- assign heading = 'Jewellery guides' -%}
+    {%- assign description = 'Learn about stones, settings and looking after your jewellery.' -%}
+{%- endcase -%}
+<article class="mc-page service-entry" data-entry="{{ section.settings.journey | escape }}">
+  <h1>{{ heading | escape }}</h1>
+  <p>{{ description | escape }}</p>
+  <a class="button" href="{{ routes.root_url }}#/{{ section.settings.journey | escape }}">Explore {{ heading | escape }}</a>
+</article>
+{% schema %}
+{
+  "name": "Bloom experience",
+  "settings": [
+    {
+      "type": "select",
+      "id": "journey",
+      "label": "Experience",
+      "default": "shop",
+      "options": [
+        {
+          "label": "GoldBack wallet",
+          "value": "wallet"
+        },
+        {
+          "label": "GoldBack rewards",
+          "value": "services/goldback"
+        },
+        {
+          "label": "Exchange gold",
+          "value": "services/exchange"
+        },
+        {
+          "label": "Customise price",
+          "value": "customise-price"
+        },
+        {
+          "label": "Customise design",
+          "value": "customise-design"
+        },
+        {
+          "label": "Bespoke jewellery",
+          "value": "custom"
+        },
+        {
+          "label": "Consult a jeweller",
+          "value": "consult"
+        },
+        {
+          "label": "Book an appointment",
+          "value": "services/appointment"
+        },
+        {
+          "label": "Boutique services",
+          "value": "services"
+        },
+        {
+          "label": "Jewellery guide",
+          "value": "services/guide"
+        },
+        {
+          "label": "Gift finder",
+          "value": "gifts"
+        },
+        {
+          "label": "Find your style",
+          "value": "finder"
+        },
+        {
+          "label": "Shop jewellery",
+          "value": "shop"
+        },
+        {
+          "label": "Saved pieces",
+          "value": "shortlist"
+        },
+        {
+          "label": "Saved quotes",
+          "value": "quotes"
+        },
+        {
+          "label": "Your account",
+          "value": "account"
+        },
+        {
+          "label": "Orders and requests",
+          "value": "orders"
+        },
+        {
+          "label": "Customer care",
+          "value": "care"
+        },
+        {
+          "label": "Jewellery guides",
+          "value": "journal"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

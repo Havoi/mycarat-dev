@@ -1,0 +1,15 @@
+<article class="mc-page"{% unless cart.item_count > 0 %} data-entry="bag"{% endunless %}>
+  <h1>Shopping bag</h1>
+  {% if cart.item_count > 0 %}
+    <p>Shopify bag</p>
+    {% for item in cart.items %}
+      <p><a class="text-link" href="{{ item.url | escape }}">{{ item.title | escape }}</a> × {{ item.quantity }} · {{ item.final_line_price | money }}</p>
+    {% endfor %}
+    <p>Total {{ cart.total_price | money }}</p>
+    <p>The preview has its own bag and does not change your Shopify cart.</p>
+  {% endif %}
+  <a class="button" href="#/bag">Open preview bag</a>
+</article>
+{% schema %}
+{"name":"Bag","settings":[]}
+{% endschema %}

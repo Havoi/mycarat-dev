@@ -1,0 +1,6 @@
+<svg class="flora f{{ position }}" aria-hidden="true" viewBox="-54 -54 108 108">
+  {% for petal in (0..7) %}
+    <path transform="rotate({{ petal | times: 45 }})" d="M0 0C-16 -15 -21 -46 -7 -49Q0 -53 7 -49C21 -46 16 -15 0 0ZM0 0Q3 -17 0 -37"/>
+  {% endfor %}
+  <circle r="6"/>
+</svg>

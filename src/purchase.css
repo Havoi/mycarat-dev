@@ -1,0 +1,63 @@
+.commerce .button {gap:9px}
+.commerce .preview-steps {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;width:min(100%,550px)}
+.preview-steps li {white-space:nowrap}
+.trial-order {font-size:.835rem;line-height:1.52;color:var(--muted);margin-top:9px}
+.sample-address,.split-payment p,.payment-choices label,.delivery-message {display:flex;align-items:center;gap:12px}
+.sample-address,.split-payment p {justify-content:space-between}
+.sample-address h2,.payment-choices legend,.preview-review h2,.delivery-tracker h2 {font:550 clamp(1.62rem,3vw,2.35rem)/1.1 var(--display);letter-spacing:-.025em}
+.sample-address p,.delivery-message small,.gift-details small {font-size:.81rem;color:var(--muted);margin:5px 0}
+.sample-address .button {margin:0;flex:none;font-size:.85rem;padding:8px 12px;min-height:44px}
+.address-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.purchase-form label,.payment-choices label {font-size:.88rem}
+.purchase-form :is(input,textarea) {border-radius:13px;font-size:16px}
+.delivery-message:empty {display:none}
+.delivery-message {border-radius:15px;background:var(--surface);padding:13px;font-size:.89rem}
+.delivery-message small {display:block;margin:2px 0 0}
+.gift-details {border-block:1px solid var(--line);padding:10px 0}
+.gift-details>label {display:flex;align-items:center;gap:9px;min-height:42px;cursor:pointer}
+.gift-details input[type=checkbox],.payment-choices input {accent-color:var(--wine);padding:0;min-height:0;width:20px;height:20px;margin:0;flex:none}
+.gift-details>div {margin:9px 0 5px}
+.payment-choices {display:grid;gap:19px}
+.payment-choices fieldset {margin:0;padding:0;border:0;min-width:0}
+.payment-choices legend {margin-bottom:8px;padding:0}
+.payment-choices label {margin:9px 0;border:1px solid var(--line);border-radius:16px;cursor:pointer;line-height:1.45;padding:15px}
+.payment-choices label:has(input:checked) {background:#f4ecf8;border-color:var(--wine);color:var(--wine)}
+.payment-choices small {display:block;color:var(--muted);font-size:.81rem;margin-top:3px}
+.payment-choices label strong {margin-left:auto;font-weight:560}
+.payment-choices details {font-size:.88rem}
+.payment-choices details summary {color:var(--wine);cursor:pointer;min-height:44px;padding:11px 0}
+.payment-choices details p {color:var(--muted);line-height:1.54;margin:0 0 8px}
+.split-payment {border-top:1px solid var(--line);margin-top:15px;padding-top:9px;font-size:.93rem}
+.split-payment p {padding:5px 0}
+.split-payment strong {font-weight:600}
+.preview-review>p {margin:6px 0;overflow-wrap:anywhere;line-height:1.65;font-size:.94rem}
+.preview-review .commerce-section-title {margin-top:25px}
+.preview-review .commerce-section-title:first-child {margin-top:0}
+.receipt-head {margin:28px 0 30px;text-align:center}
+.receipt-head>span {display:grid;place-items:center;border-radius:50%;width:56px;height:56px;color:var(--wine);background:linear-gradient(125deg,#efdefe,#ffe2c9);margin:0 auto 11px}
+.receipt-head h1 {font:500 clamp(2.2rem,4.5vw,4.5rem)/1.04 var(--display);letter-spacing:-.035em;color:var(--wine)}
+.receipt-head p,.delivery-tracker li p {color:var(--muted);font-size:.88rem;margin:9px 0 0;line-height:1.5}
+.delivery-tracker {border-radius:22px;background:linear-gradient(135deg,#f5eafa,#ffede4);padding:24px;margin-bottom:24px}
+.delivery-tracker>p {font-size:.9rem;margin:7px 0 19px}
+.delivery-tracker ol {list-style:none;margin:0;padding:0}
+.delivery-tracker li {position:relative;display:flex;gap:14px;font-size:.92rem;color:var(--muted);min-height:42px}
+.delivery-tracker li>span {position:relative;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid #bd9bc5;background:var(--paper);width:22px;height:22px}
+.delivery-tracker li:not(:last-child)::before {content:"";position:absolute;top:16px;bottom:0;width:1px;left:10px;background:#bd9bc5}
+.delivery-tracker li p {margin:4px 0 19px}
+.delivery-tracker li strong {font-weight:480}
+.delivery-tracker li.reached>span {color:white;background:var(--wine);border-color:var(--wine)}
+.delivery-tracker li.reached strong {color:var(--wine);font-weight:620}
+.preview-receipt .commerce-summary>.text-link {display:block;margin-top:18px;text-align:center}
+.preview-receipt .commerce-summary h2 {font:550 1.6rem var(--display)}
+@media(max-width:485px){
+  .commerce .preview-steps {gap:3px}
+  .preview-steps li,.preview-steps a {font-size:clamp(.74rem,3.18vw,.86rem);gap:4px}
+  .preview-steps li>span {display:none}
+  .preview-steps li[aria-current] {text-decoration:underline;text-underline-offset:6px}
+}
+@media(max-width:355px){
+  .preview-steps a svg {display:none}
+  .sample-address {display:block}
+  .sample-address button {margin-top:5px}
+  .address-pair {grid-template-columns:1fr}
+}

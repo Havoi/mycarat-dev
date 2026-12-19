@@ -1,0 +1,23 @@
+<div class="shell native-catalogue"{% unless search.performed and search.results.size > 0 %} data-entry="search" data-query="{{ search.terms | escape }}"{% endunless %}>
+  <h1>Search</h1>
+  <form method="get" action="{{ routes.search_url }}" class="native-search" role="search">
+    <label class="visually-hidden" for="search-{{ section.id }}">Search the store</label>
+    <input id="search-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search the store">
+    <button class="button" type="submit">Search</button>
+  </form>
+  {% if search.performed %}
+    {% paginate search.results by 24 %}
+      <div class="native-grid">
+        {% for item in search.results %}
+          {% render 'collection-card', item: item %}
+        {% else %}
+          <p>No results for “{{ search.terms | escape }}”. Try another name or style.</p>
+        {% endfor %}
+      </div>
+      {% if paginate.pages > 1 %}<nav aria-label="Pages">{{ paginate | default_pagination }}</nav>{% endif %}
+    {% endpaginate %}
+  {% endif %}
+</div>
+{% schema %}
+{"name":"Search","settings":[]}
+{% endschema %}

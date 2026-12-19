@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "bloom-service",
+      "settings": {
+        "journey": "custom"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
