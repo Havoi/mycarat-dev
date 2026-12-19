@@ -205,7 +205,7 @@ function accountOrders(container){
           <li><strong>Making &amp; certification</strong>Your piece is made and checked before dispatch.</li>
           <li><strong>Insured delivery</strong>Look for tracking details when the order ships.</li>
         </ol>
-        <a class="text-link" href="#/care?topic=returns">Returns and repairs ${icon('arrow',16)}</a>
+        <a class="text-link" href="#/services/returns">Returns and repairs ${icon('arrow',16)}</a>
       </section>
     </div></div>`
 }
@@ -259,7 +259,7 @@ export function mountAccount(container,{products,route,notify}) {
   container.innerHTML=`<div class="shell member-page">
     ${breadcrumbs([['Home','#/'],['Account']])}
     <div class="member-lead"><h1>${choices.name?'Welcome, '+esc(choices.name):'Your account'}</h1>
-      <p>Your designs, quotes and preview orders are saved in this browser.</p></div>
+      <p>Your designs, quotes and preview orders are saved in this browser. ${toMerchant('login','Sign in to My Carat')}</p></div>
     <div class="member-grid">
       <div>
         <div class="member-card">

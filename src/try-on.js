@@ -2,6 +2,7 @@ import {icon, sheet, escapeHTML as esc, isModelView} from './view.js'
 
 const loadPhoto = async src => {
   const img=new Image()
+  if (!src.startsWith('blob:') && !src.startsWith('data:')) img.crossOrigin='anonymous'
   img.src=src
   await img.decode()
   if (!img.naturalWidth || !img.naturalHeight) throw new Error('No image')

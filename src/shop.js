@@ -312,7 +312,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   let origin = !hasDiamonds ? '' : ['natural','lab'].includes(params.get('origin')) ? params.get('origin') : fromBag || fromShortlist ? '' : defaultOptions.origin==='natural'?'natural':'lab'
   const editing = fromBag && params.get('edit') === 'bag'
   // Carry both the original bag line and the current choices through a visit to
-  // Exchange or GoldBack. Only opaque preference ids are included in the URL.
+  // exchange, rewards and customisation. Only opaque preference IDs travel in URLs.
   const line = editing && params.has('lineMetal')
     ? {lineMetal:params.get('lineMetal'), lineOrigin:params.get('lineOrigin')||'', lineSpec:params.get('lineSpec')||''}
     : {lineMetal:finish.id, lineOrigin:origin, lineSpec:params.get('spec')||''}

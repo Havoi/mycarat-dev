@@ -101,6 +101,18 @@ function applied(amount, store = readStore()) {
 export function bagEstimate(products){return total(linesFromBag(readStore().bag,products))}
 export function orderCount(){return readStore().orders.length}
 
+// Carry only the jewellery details needed to identify a piece into aftercare.
+export function deliveredPieces(products) {
+  return readStore().orders.filter(row=>row?.purchase&&row.stage===4&&Array.isArray(row.lines))
+    .flatMap(order=>order.lines.map((line,index)=>{
+      const item=products.find(p=>p.id===line.id)
+      if(!item) return null
+      const finish=item.finishes.find(option=>option.id===line.metal)||item.finishes[0]
+      return {id:order.id,index,name:item.name,photo:finish.images[0].src,
+        details:[finish.label,line.preferences?.purity,line.preferences?.size?'Size '+line.preferences.size:''].filter(Boolean).join(' · ')}
+    })).filter(Boolean)
+}
+
 function snapshot(lines) {
   // A portable build embeds photographs as data URLs. Store compact references only.
   return lines.map(({id, metal, origin, qty, name, finish, price, preferences, material, ref}) => ({id, metal, origin, qty, name, finish, price, preferences:normalisePreferences(preferences), material, ref}))

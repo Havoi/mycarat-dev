@@ -199,7 +199,7 @@ export function previewReceipt(order,items) {
           <ol>${fulfilment.map(([step,description],i)=>`<li class="${i<=stage?'reached':''}" ${i===stage?'aria-current="step"':''}>
             <span>${i<=stage?icon('tick',14):''}</span>
             <div><strong>${step}</strong>${i===stage?`<p>${description}</p>`:''}</div></li>`).join('')}</ol>
-          ${stage<4?`<button type="button" data-advance class="link-button">Preview next stage ${icon('right',16)}</button>`:'<a class="text-link" href="#/care?topic=returns">Repairs, returns and resizing</a>'}
+          ${stage<4?`<button type="button" data-advance class="link-button">Preview next stage ${icon('right',16)}</button>`:`<a class="text-link" data-order-support href="${esc(href('#/services/returns',{order:order.id}))}">Repairs, returns and resizing ${icon('right',15)}</a>`}
         </section>
         <div class="commerce-section-title"><h2>Order details</h2></div>${items}
         ${order.gift?`<p>Gift packaging ${order.giftMessage?'· '+esc(order.giftMessage):''}</p>`:''}

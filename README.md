@@ -15,16 +15,17 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 | Compare two saved estimates | `#/quotes` |
 | Start a bespoke brief or consultation | `#/custom` or `#/consult` |
 | Estimate an exchange or choose an appointment | `#/services/exchange` or `#/services/appointment` |
+| Request a repair, resizing or return | `#/services/returns` |
 | Review requests | `#/requests` |
 | Revisit a sample order | `#/orders` |
 
-Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity.
+Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
 
 ## Shopify setup
 
 The home and `page.bloom` templates use `sections/mycarat-bloom.liquid`. Edit the portrait, heading, accent and destination links in the theme editor. The header keeps Wallet, Saved and Bag separate. The phone tabs are Home, Shop, Design, Consult and Account.
 
-Standalone page templates such as `page.wallet`, `page.exchange`, `page.customise-price` and `page.customise-design` are optional. Use the editor to preview a template with a page. Adding a template to a theme does not create a page record in Shopify.
+Standalone page templates such as `page.wallet`, `page.exchange`, `page.aftercare`, `page.customise-price` and `page.customise-design` are optional. Use the editor to preview a template with a page. Adding a template to a theme does not create a page record in Shopify.
 
 The Shopify product, collection, cart and search templates include store data when present. A matching catalogue product opens the interactive preview. Preview purchases use a local bag. The existing Shopify cart is never modified.
 
@@ -35,7 +36,7 @@ See [GitHub integration](https://shopify.dev/docs/storefronts/themes/tools/githu
 Install Node.js and run `npm ci`. Use `npm run build` after changes in `src/` and include the rebuilt `assets/bloom.js` and `assets/bloom.css` in commits. Shopify reads the compiled theme directly.
 
 - `npm run preview` runs the local LiquidJS fixture on http://127.0.0.1:4391/. Shopify provides its own Liquid runtime and pagination.
-- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`.
+- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`. The tests check catalogue estimates and request-only items, mobile discovery, customisation, checkout, aftercare, appointments, exchange and native Shopify routes.
 - Use Shopify CLI for `shopify theme check` and `shopify theme package`.
 
 ## Integration boundaries

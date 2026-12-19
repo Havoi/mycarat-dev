@@ -61,7 +61,7 @@ export function mountRequests(container,route) {
           <h2>In this tab</h2>
           ${list.map(r=>`<a class="request-row" href="${esc(href('#/requests',{ref:r.id}))}">
             <span>${kinds[r.kind].title}<small>${esc(date(r.created))} · ${esc(r.id)}</small></span>
-            <span>${kinds[r.kind].steps[r.stage]}</span>${icon('right',16)}</a>`).join('')||'<p>Your appointment, consultation, design and valuation requests will appear here.</p>'}
+            <span>${kinds[r.kind].steps[r.stage]}</span>${icon('right',16)}</a>`).join('')||'<p>Your appointments, consultations, designs, valuations and aftercare requests will appear here.</p>'}
         </section>
         <section class="member-section request-ways">
           <h2>Start a request</h2>
@@ -69,7 +69,7 @@ export function mountRequests(container,route) {
           <a href="#/customise-design">Customise a design ${icon('arrow',18)}</a>
           <a href="#/services/appointment">Book an appointment ${icon('arrow',18)}</a>
           <a href="#/services/exchange">Exchange gold ${icon('arrow',18)}</a>
-          <a href="#/care">Get help with a piece ${icon('arrow',18)}</a>
+          <a href="#/services/returns">Returns, repairs and resizing ${icon('arrow',18)}</a>
         </section>
       </div></div>`
     return

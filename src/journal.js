@@ -28,7 +28,7 @@ const guides=[
   ],['#/services/guide?topic=igi','Check a report'],[
     ['how-to-read-an-igi-diamond-certificate-a-plain-english-guide-for-indian-buyers','Reading an IGI report'],['igi-vs-gia-diamond-certification-india','IGI and GIA'],['bis-hallmark-on-gold-how-to-check-it-and-why-it-matters-for-indian-buyers','Checking gold'],
   ]],
-  ['care','Caring for a piece','keepsake','Storage, everyday care and when to visit a jeweller.',[
+  ['care','Caring for a piece','gift','Storage, everyday care and when to visit a jeweller.',[
     ['Between wears','Store pieces separately in a soft pouch or lined box to protect polished surfaces. Close delicate chains so they tangle less.'],
     ['Before cleaning','Ask how to care for your particular stones and finish. Different gems and treatments need different methods.'],
     ['If a stone moves','Put the piece away until a jeweller can inspect the setting. A close-up photo can help explain what you noticed.'],
@@ -94,6 +94,7 @@ export function customerCare(container,route) {
     <section class="care-questions" aria-label="Shopping questions">
       ${items.map(([key,title,answer,label,url],i)=>`<details${!i?' open':''}><summary>${title}</summary>
         <p>${answer}</p>${url.startsWith('#')?`<a href="${url}">${label}</a>`:outside(url,label)}
+        ${['returns','repair'].includes(key)?`<a href="#/services/returns?topic=${key}">Start an aftercare request ${icon('right',15)}</a>`:''}
         ${['returns','repair','delivery'].includes(key)?`<a target="_blank" rel="noopener noreferrer" href="${esc(whatsappDraft('Hello My Carat, please help with '+({returns:'a return or cancellation',repair:'a repair or resizing',delivery:'delivery timing'})[key]+'.'))}">Ask the boutique ↗</a>`:''}</details>`).join('')}
       <div class="reading-links">${outside('/pages/faqs','All questions')}${outside('/pages/trust','Trust & safety')}${outside('/pages/contact','Boutique details')}</div>
     </section></div></div>`

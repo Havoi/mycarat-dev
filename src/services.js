@@ -1,3 +1,4 @@
+import {mountAftercare} from './aftercare.js'
 import {previewRequestAction,startTracking} from './requests.js'
 import {contextFor, exchangeNotes, mountExchange, mountRewards} from './value.js'
 import {icon, breadcrumbs, escapeHTML as esc} from './view.js'
@@ -9,6 +10,7 @@ export const serviceRoutes = [
   {path: '#/services/exchange', title: 'Exchange and upgrade', terms: 'exchange upgrade buyback trade valuation old gold repurpose'},
   {path: '#/services/exchange/request', title: 'Request a valuation', terms:'valuation upload photo request gold'},
   {path: '#/services/goldback', title: 'GoldBack rewards', terms: 'goldback rewards offers wallet points membership profile sign up redemption'},
+  {path: '#/services/returns', title:'Returns, repairs & resizing', terms:'aftercare returns resize resizing repair fit loose damaged pickup refund cancellation'},
   {path: '#/services/guide', title: 'Jewellery guide', terms: 'jewellery guide hallmark BIS HUID IGI diamond grading report certification sizing ring fit price components'},
 ]
 
@@ -37,6 +39,7 @@ function directory(media) {
       <a href="#/customise-price"><img src="${esc(media.servicePrice)}" alt="" width="84" height="84" loading="lazy"><div><h2>Customise price</h2><p>Choose a budget and compare gold and diamond options.</p></div>${icon('right',19)}</a>
       <a href="#/customise-design"><img src="${esc(media.serviceDesign)}" alt="" width="84" height="84" loading="lazy"><div><h2>Customise design</h2><p>Start with a piece, a sketch or a reference.</p></div>${icon("right", 19)}</a>
       <a href="${base}/goldback"><span class="reward-thumbnail bloom-object bloom-coins" aria-hidden="true"></span><div><h2>GoldBack rewards</h2><p>Explore membership, offers and your wallet.</p></div>${icon("right", 19)}</a>
+      <a href="${base}/returns"><img src="${esc(media.gift)}" alt="" width="84" height="84" loading="lazy"><div><h2>Aftercare</h2><p>Get help with a return, repair or change of size.</p></div>${icon('right',19)}</a>
       <a href="${base}/guide"><img src="${esc(media.solitaire)}" alt="" width="84" height="84" loading="lazy"><div><h2>Jewellery guide</h2><p>Look up a ring size and learn how to check a piece’s documentation.</p></div>${icon("right", 19)}</a>
     </nav>
     <section class="service-account"><h2>Your My Carat account</h2><p>Sign in on My Carat to see confirmed orders, private design updates and your profile.</p>
@@ -399,6 +402,7 @@ export function mountServices(container,{route,media,products,bag}) {
     case base + '/appointment': return startForm(container,'appointment',media,ctx)
     case base + '/exchange': return mountExchange(container,media,ctx)
     case base + '/exchange/request': return startForm(container,'exchange',media,ctx)
+    case base + '/returns': return mountAftercare(container,route,products,media)
     case base + '/guide': return mountGuide(container,route.params.get('topic'))
     case base + '/goldback': return mountRewards(container,media,ctx)
     default: container.innerHTML = directory(media)

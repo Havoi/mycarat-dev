@@ -26,6 +26,9 @@
   {%- when 'services' -%}
     {%- assign heading = 'Boutique services' -%}
     {%- assign description = 'Find help with sizing, exchange, personalisation and rewards.' -%}
+  {%- when 'services/returns' -%}
+    {%- assign heading = 'Aftercare' -%}
+    {%- assign description = 'Request help with a return, repair or change of size.' -%}
   {%- when 'services/guide' -%}
     {%- assign heading = 'Jewellery guide' -%}
     {%- assign description = 'Choose a size and learn about metal, stones and certification.' -%}
@@ -107,6 +110,10 @@
         {
           "label": "Boutique services",
           "value": "services"
+        },
+        {
+          "label": "Aftercare",
+          "value": "services/returns"
         },
         {
           "label": "Jewellery guide",

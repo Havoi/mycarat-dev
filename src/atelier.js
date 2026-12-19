@@ -129,15 +129,36 @@ function setBudget(container,piece,selection,initial,apply) {
   const field=dialog.querySelector('input')
   const answer=dialog.querySelector('.budget-answer')
   let result
+  function changesFor(next) {
+    const previous=selection.preferences||{}
+    const chosen=next.preferences||{}
+    const changes=[]
+    if ((previous.purity||'18 KT')!==(chosen.purity||'18 KT')) {
+      changes.push(`${chosen.purity||'18 KT'} gold instead of ${previous.purity||'18 KT'}`)
+    }
+    if (piece.material!=='gold') {
+      const stones=originName(next.origin,piece)
+      const start=originName(selection.origin,piece)
+      if (start!==stones) changes.push(`${stones} diamonds instead of ${start.toLowerCase()}`)
+      const was=previous.manual||previous.grade||'Classic'
+      const grade=chosen.manual||chosen.grade||'Classic'
+      if(was!==grade) changes.push(`${grade} grade instead of ${was}`)
+    }
+    return changes.map(change=>`<p>${esc(change)}.</p>`).join('')
+  }
   function assess() {
     const value=field.valueAsNumber
-    if(!field.validity.valid) {answer.textContent='Enter your budget in whole rupees.';result=null;return}
+    if(!field.validity.valid) {
+      result=null
+      answer.textContent=field.validity.rangeOverflow?'Enter a budget up to ₹9,99,99,999.':'Enter your budget in whole rupees, starting at ₹1.'
+      return
+    }
     result=budgetSuggestion(piece,selection,value)
     if (original && value>=original) {
-      answer.innerHTML=`<strong>Your choices fit</strong><p>${money(original)} · ${money(value-original)} below your limit.</p>
+      answer.innerHTML=`<strong>Your choices fit</strong><p>${money(original)} · ${value===original?'Exactly your limit':money(value-original)+' below your limit'}.</p>
         <button type="submit" class="button">Keep these choices</button>`
     } else if(result) {
-      answer.innerHTML=`<strong>${money(result.amount)}</strong><p>${esc(choicesFor(piece,result.next))}</p>
+      answer.innerHTML=`<strong>${money(result.amount)}</strong>${changesFor(result.next)}
         <p>${money(original-result.amount)} less than your current choice.</p>
         <button type="submit" class="button">Try this combination ${icon('arrow',18)}</button>`
     } else {
@@ -252,6 +273,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     if(motion&&update) animate(figure,[{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}])
     const difference=initial.total && q.total ? q.total-initial.total : 0
     get('[data-difference]').textContent= !q.total?'A jeweller will confirm this combination.':
+      budget===q.total?'Exactly your '+money(budget)+' budget':
       budget?money(Math.abs(budget-q.total))+(q.total>budget?' over':' below')+' your '+money(budget)+' budget':
       difference ? money(Math.abs(difference))+(difference>0?' above ':' below ')+'your starting price of '+money(initial.total) :
       initial.total?'Your starting price':'Estimate for this combination'

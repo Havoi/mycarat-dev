@@ -7,6 +7,8 @@ export const media = {
   engraving: asset("hourglass-engraving.webp"),
   materials: asset("materials.webp"),
   gift: asset("bloom-gift.webp"),
+  keepsake: asset("bloom-gift.webp"),
+  glowTiles: asset("bloom-edit.webp"),
   muse: asset("bloom-portrait.webp"),
   categories: asset("bloom-edit.webp"),
   nyx: asset("house-nyx.webp"),

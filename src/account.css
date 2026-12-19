@@ -149,3 +149,25 @@
 
 .quote-library .comparison-preview{display:flex;align-items:center;gap:5px;min-height:44px;margin:0 0 18px}
 .quote-compare .comparison-example{font-size:.89rem;color:var(--muted);padding:15px 5% 0;margin:0}
+
+/* Aftercare keeps the original order beside the request. */
+.care-request,.care-review {scroll-margin-top:98px}
+.care-request,.care-review,.care-steps {min-width:0;overflow-wrap:anywhere}
+.care-request .care-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:none;min-width:0;padding:0;margin:0 0 7px}
+.care-options legend {font-weight:550;margin-bottom:10px;font-size:.94rem}
+.care-options label {position:relative;display:block}
+.care-options label input {position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1;height:100%;margin:0}
+.care-options label span {display:grid;place-items:center;min-height:46px;padding:3px;border:1px solid var(--line);font-size:clamp(.8rem,3vw,.93rem);border-radius:30px}
+.care-options input:checked + span {background:var(--paper-raised);color:var(--garnet);border-color:var(--wine)}
+.care-options input:focus-visible + span {outline:2px solid var(--wine);outline-offset:2px}
+.care-request textarea {padding:11px;max-width:100%;min-width:0;font:400 1rem/1.45 var(--sans);border-radius:6px;border:1px solid var(--line);color:var(--ink);background:var(--paper);resize:vertical}
+.care-request textarea::placeholder {color:var(--muted)}
+.care-request select {text-overflow:ellipsis}
+.care-request .text-link {min-height:38px;margin:0}
+.care-piece {background:linear-gradient(120deg,#f4eafa,#ffede5);border-radius:16px;display:flex;align-items:center;gap:12px;padding:14px}
+.care-piece img {object-fit:contain;mix-blend-mode:multiply;flex:none}
+.care-piece strong {font-size:.96rem;font-weight:550}
+.care-piece small {display:block;font-size:.8rem;color:var(--muted);margin-top:3px}
+.care-review [data-care-copy] {white-space:pre-line;line-height:1.6;margin:17px 0 6px}
+.care-steps img {object-fit:cover;border-radius:80px 14px 14px 14px;max-width:100%;width:100%;height:auto;aspect-ratio:16/8;margin:0 0 16px}
+.care-steps p {margin-bottom:14px}
