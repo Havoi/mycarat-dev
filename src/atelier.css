@@ -80,7 +80,7 @@
 .maker-left h2 {font:560 clamp(1.33rem,2.4vw,2rem)/1.14 var(--display);letter-spacing:-.03em;margin:13px auto 6px;text-wrap:balance}
 .make-selected {font-size:clamp(.78rem,1.4vw,.93rem);color:var(--muted);line-height:1.46}
 .maker-tools {display:flex;justify-content:center;gap:10px;align-items:stretch}
-.maker-tools button,.metal-samples button,.purity-grid button,.stone-options button,.colour-gems button {display:flex;flex:1;align-items:center;justify-content:center;min-width:0;border-radius:17px;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 6px;gap:7px;font:500 clamp(.79rem,1.45vw,.95rem)/1.2 var(--sans)}
+.maker-tools button,.metal-samples button,.purity-grid button,.stone-options button {display:flex;flex:1;align-items:center;justify-content:center;min-width:0;border-radius:17px;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 6px;gap:7px;font:500 clamp(.79rem,1.45vw,.95rem)/1.2 var(--sans)}
 .maker-tools button {flex-direction:column;gap:2px;padding:5px 5px 10px;min-height:90px}
 .maker-tools .bloom-object {width:clamp(53px,6vw,76px);filter:drop-shadow(0 4px 4px #753b1222)}
 .maker-tools button[aria-pressed=true],.maker-right #maker-options button[aria-pressed=true] {border-color:var(--wine);background:#f2e7f8;color:var(--wine);box-shadow:inset 0 0 0 .5px var(--wine)}
@@ -90,9 +90,8 @@
 #maker-options .engraving-sample img {height:auto}
 #maker-options .ring-size-row {margin-top:0;margin-bottom:22px}
 #maker-options .reward-note {margin-top:11px}
-.metal-samples,.purity-grid,.colour-gems {display:flex;gap:8px;margin-bottom:20px}
+.metal-samples,.purity-grid {display:flex;gap:8px;margin-bottom:20px}
 .metal-samples button {display:grid;justify-items:center;font-size:clamp(.74rem,1.1vw,.92rem);line-height:1.24;gap:8px}
-.gem-dot {display:block;aspect-ratio:1;width:29px;border-radius:50%;box-shadow:0 3px 5px #6b3b2024,inset .5px 0 0 #61482835;background:radial-gradient(ellipse 26% 18% at 33% 14%,white,transparent 90%),radial-gradient(ellipse 36% 15% at 54% 86%,#fff6,transparent),linear-gradient(165deg,#b47a26 0%,#fff0b3 29%,#c78824 45%,#76430c 52%,#e6b44f 67%,#ffdf8b 82%,#b06e1c)}
 .purity-grid {margin-bottom:0}
 .purity-grid button {flex-direction:column;min-height:62px;font-size:.89rem;border-radius:14px}
 .purity-grid small {font-size:.765rem;white-space:nowrap;font-weight:440}
@@ -100,13 +99,6 @@
 .stone-options button {text-align:left;justify-content:space-between;padding:12px 16px;font-size:.93rem}
 .stone-options small {font-size:.8rem;margin-top:3px}
 .stone-options strong {font-weight:580}
-.colour-gems {display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin-bottom:8px}
-.colour-gems button {flex-direction:column;font-size:.75rem}
-.gem-dot {width:24px;background:conic-gradient(from 10deg,#f5ddf8,#fff,#d7bce9,#fff 24%,#c9c1de 47%,#efe8fa 52%,#bca8df 65%,#fff,#dcd9fe);border:1px solid #62347119}
-.gem-dot-1 {background:conic-gradient(#811028,#de3159,#741630,#ff718a,#9b0a27)}
-.gem-dot-2 {background:conic-gradient(#302a77,#6fa0ec,#162358,#586fd3,#192050)}
-.gem-dot-3 {background:conic-gradient(#402578,#b9a4ed,#623cb2,#8e8ae3,#21165c)}
-.gem-dot-4 {background:conic-gradient(#08543f,#46c293,#0a463c,#4bb79e,#153b32)}
 .maker-total {margin:20px 0 13px;padding:17px 0 0;border-top:1px solid var(--line)}
 .maker-total>div:first-child,.maker-support,.maker-actions,.maker-links a {display:flex;justify-content:space-between;align-items:center;gap:12px}
 .maker-total>div:first-child {font-size:.94rem}

@@ -109,6 +109,7 @@ mobile(async ({page,ring,click,visit,text,shot})=>{
   await page.waitForSelector('.price-line')
   const goldPrice=()=>text('.price-line strong')
   assert.equal(await goldPrice(),'₹44,419')
+  await click('[data-customise=price]')
   await click('.price-options')
   await click('[data-purity="14 KT"]')
   const changed=await text('[data-use-total]')

@@ -8,12 +8,33 @@ import {exactFitField, attachExactFit, setFit} from './services.js'
 
 const scripts = ['Script','Serif','Modern']
 const shapes = ['Round','Princess','Oval','Pear','Cushion','Emerald cut']
-const colours = ['Ruby red','Emerald green','Sapphire blue','Tanzanite violet','None']
+const stones = [['','As shown'],['Ruby red','Ruby'],['Sapphire blue','Sapphire'],['Tanzanite violet','Tanzanite'],['Emerald green','Emerald'],['None','No stones']]
 const braceletSizes = ['2-2','2-4','2-6','2-8','2-10','2-12','2-14','3']
-function preference(key,title,values,prefs,blank='Ask the jeweller'){
-  return `<label>${title}<select data-pref="${key}"><option value="">${blank}</option>
-   ${values.map(v=>`<option${prefs[key]===v?' selected':''}>${v}</option>`).join('')}</select></label>`
+// The swatches illustrate the request. Only a change of metal has a catalogue photo.
+export function chooseStone(prefs,key,value) {
+  if (value) prefs[key]=value
+  else delete prefs[key]
+  if (key==='stone' && value==='None') delete prefs.shape
+  if (key==='shape' && value && prefs.stone==='None') delete prefs.stone
 }
+
+export function stoneChoices(product,prefs) {
+  if (product.material==='gold') return ''
+  const cuts=priceOptions(product).shape || prefs.shape
+  const gem=index=>`<i aria-hidden="true" class="facet facet-${index}"></i>`
+  return `<div class="stone-requests">
+    ${cuts?`<fieldset><legend>Solitaire shape</legend>
+      <button type="button" class="link-button cut-reset" data-stone-shape="" aria-pressed="${!prefs.shape}">As shown</button>
+      <div>${shapes.map((shape,i)=>`<button type="button" data-stone-shape="${shape}" aria-pressed="${prefs.shape===shape}">${gem(i)}${shape}</button>`).join('')}</div>
+    </fieldset>`:''}
+    <fieldset><legend>Stone colour</legend>
+      <div>${stones.map(([value,label],i)=>`<button type="button" data-stone-colour="${value}" aria-pressed="${(prefs.stone||'')===value}">
+        ${i===5?'<i class="facet facet-none" aria-hidden="true"></i>':gem(i===0?0:i+5)}${label}</button>`).join('')}</div>
+    </fieldset>
+    <p>The photo shows the original stones. A jeweller will confirm your request and any change in price.</p>
+  </div>`
+}
+
 export function sizing(product,prefs){
   const ring=product.type==='rings'
   if (!ring && product.type!=='bracelets') return ''
@@ -67,16 +88,12 @@ export function engravingEditor(prefs){
 }
 
 export function customise(product,prefs,singular) {
-  const options=priceOptions(product)
   const diamond=product.material!=='gold'
   return `${sizing(product,prefs)}
     <details class="piece-preferences"${(prefs.engraving||prefs.stone||prefs.shape)?' open':''}>
-      <summary>Engraving &amp; design</summary>
+      <summary>${diamond?'Engraving &amp; stones':'Engraving'}</summary>
       ${engravingEditor(prefs)}
-      ${diamond?`<div class="piece-preferences__grid">
-        ${options.shape || prefs.shape ? preference('shape','Solitaire shape',shapes,prefs,'As pictured') : ''}
-        ${preference('stone','Stone colour request',colours,prefs,'As pictured')}
-      </div>`:''}
+      ${stoneChoices(product,prefs)}
       <div class="piece-service-links">
         <a class="text-link" data-product-action="customise-design" href="#/customise-design">Open design studio ${icon('arrow',16)}</a>
         <a class="text-link product-custom" data-product-action="custom" href="#/custom">Design a similar ${singular} ${icon('arrow',16)}</a>
@@ -211,7 +228,7 @@ function quoteSheet(container, product, selection, active) {
   }
 }
 
-export function attachDesign(container,product,getSelection,change) {
+export function attachDesign(container,product,getSelection,change,renderTools) {
   const field=sel=>container.querySelector(sel)
   const reader=quoteReader()
   const scriptButtons=[...container.querySelectorAll('[data-letter]')]
@@ -248,9 +265,26 @@ export function attachDesign(container,product,getSelection,change) {
     caption()
     if (inscription.value.trim()) change()
   }
+  const requests=field('.stone-requests')
+  const requestFields=[['[data-stone-shape]','shape'],['[data-stone-colour]','stone']]
+  requests?.addEventListener('click',event=>{
+    const button=event.target.closest('button')
+    if (!button) return
+    const prefs=getSelection().preferences
+    const key=button.hasAttribute('data-stone-shape')?'shape':'stone'
+    const value=button.dataset.stoneShape??button.dataset.stoneColour
+    chooseStone(prefs,key,value)
+    change()
+  })
   function update(){
     caption()
     const selection=getSelection()
+    if (requests) for (const [selector,key] of requestFields) {
+      for (const button of requests.querySelectorAll(selector)) {
+        const value=button.dataset.stoneShape??button.dataset.stoneColour
+        button.setAttribute('aria-pressed',String((selection.preferences[key]||'')===value))
+      }
+    }
     field('[data-purity-name]').textContent=selection.preferences.purity || '18 KT'
     const name=field('[data-grade-name]')
     if(name)name.textContent=selection.preferences.manual || selection.preferences.grade || 'Classic'
@@ -265,6 +299,7 @@ export function attachDesign(container,product,getSelection,change) {
     reader.read(product,selection,({quote,pending,error})=>{
       if (!trigger.isConnected)return
       current=quote
+      renderTools({quote,pending,error})
       trigger.disabled=!!pending
       trigger.toggleAttribute('data-retry',!!error)
       // The heading and bag action must reflect the exact same selection.
@@ -290,5 +325,17 @@ export function attachDesign(container,product,getSelection,change) {
   field('[data-offers]').onclick=()=>offers(container,quoteFor(product,getSelection()).total)
   field('[data-try]').onclick=()=>tryOn(container,product,getSelection())
   field('[data-see-quote]').onclick=()=>trigger.click()
-  return {update, cleanup(){reader.cancel();container.querySelectorAll('dialog[open]').forEach(d=>d.close())}}
+  function restore() {
+    const {preferences}=getSelection()
+    for (const control of container.querySelectorAll('[data-pref]')) {
+      control.value=preferences[control.dataset.pref]||''
+    }
+    script=preferences.script||'Script'
+    const reading=field('[data-measured]')
+    if (reading) {
+      reading.textContent=preferences.measurement||''
+      field('.fit-chosen').hidden=!preferences.measurement
+    }
+  }
+  return {update, restore, cleanup(){reader.cancel();container.querySelectorAll('dialog[open]').forEach(d=>d.close())}}
 }

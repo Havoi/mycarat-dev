@@ -92,11 +92,8 @@ body {font-kerning:normal}
 .gallery-thumb {overflow:hidden}
 .gallery__choices .gallery-thumb img {border-radius:inherit}
 .product-info .grade-trigger {margin-top:16px}
-.product-info .action-slot + .metal-options {margin-top:11px}
 .product-info .grade-trigger {margin-bottom:7px}
 .finish-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px;font-size:.93rem;font-weight:570;letter-spacing:-.012em}
-.finish-heading .price-options {display:flex;gap:4px;align-items:center;min-height:44px;color:var(--wine);font-weight:560;font-size:.845rem;text-decoration:none}
-.finish-heading .price-options:hover {text-decoration:underline;text-underline-offset:3px}
 .product-info .piece-preferences {margin-bottom:20px}
 .product-info .piece-service-links {margin-block:4px 11px;gap:0 9px}
 .product-info .piece-service-links a {width:fit-content}
@@ -129,8 +126,6 @@ body {font-kerning:normal}
   /* A single dock respects the phone safe area and never covers the
      final control on the page. Inline placement uses it after scrolling. */
   :root:not([data-purchase-position=inline]) .action-slot {min-height:0;margin:0}
-  :root:not([data-purchase-position=inline]) .action-slot + .grade-trigger {margin-top:1px}
-  :root:not([data-purchase-position=inline]) .action-slot + .metal-options {margin-top:0}
   :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(204px,31svh,392px)}
   :root:not([data-purchase-position=inline]) .action-slot .product-actions,
   .action-slot.past .product-actions {
@@ -149,15 +144,18 @@ body {font-kerning:normal}
   .product-info .product-actions .add-to-bag span:not(:empty):before {margin-right:8px}
 }
 @media(max-width:369px) {
-  .product-info .product-actions {grid-template-columns:minmax(90px,.64fr) minmax(0,1.22fr);gap:6px}
+  .product-info .product-actions {grid-template-columns:minmax(max(90px,3.65rem),.64fr) minmax(0,1.22fr);gap:6px}
   .product-info .product-actions .button {padding:8px 5px}
   .product-info .metal-options .option-row button,.quick-info .metal-options .option-row button {flex-direction:column;gap:4px;font-size:.75rem}
 }
-@media(max-height:670px) and (max-width:760px) {
-  :root:not([data-purchase-position=inline]) .gallery__slide img,.gallery__slide img {height:clamp(163px,29svh,195px)}
-  .gallery-thumb {width:43px}
+@media(max-height:790px) and (max-width:760px) {
+  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(166px,100svh - 545px,31svh)}
+}
+@media(max-height:720px) and (max-width:760px) {
+  :root:not([data-purchase-position=inline]) .gallery__slide img,.gallery__slide img {height:clamp(131px,100svh - 479px,29svh)}
+  .gallery-thumb {width:44px}
   .product-layout {row-gap:6px}
-  .product-lead h1 {font-size:clamp(1.55rem,6.9vw,1.82rem)}
+  .product-lead h1 {font-size:clamp(1.55rem,6.9vw,1.68rem)}
   .product-info .origin-options .option-row button {padding-block:8px}
   .product-info .quote-strip,.product-info .quote-strip .link-button {min-height:38px}
 }

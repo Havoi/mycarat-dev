@@ -60,6 +60,7 @@ mobile(async ({page,ring,visit,click,text,shot}) => {
   assert.match(await text('.commerce-lines'),/A \+ R/)
   assert.match(await text('.commerce-lines'),/Rose gold/)
   await click('[data-edit-line]')
+  await click('[data-customise=price]')
   await click('[data-product-action=customise-price]')
   await click('[data-purity="18 KT"]')
   await click('[data-use]')

@@ -13,7 +13,7 @@
   .site-header__inner {grid-template-columns:1fr auto max-content}
   .site-header__inner .header-tools {margin-left:clamp(4px,2.5vw,12px)}
   .site-header__inner .utility-link,.site-header__inner .menu-control {width:clamp(36px,10.35vw,44px)}
-  .site-header__inner .wordmark {font-size:clamp(1rem,5.45vw,1.4rem)}
+  .site-header__inner .wordmark {font-size:clamp(16px,5.45vw,22.4px)}
   .site-header__inner .utility-link svg {width:21px;height:21px}
 }
 @media(max-width:359px) {

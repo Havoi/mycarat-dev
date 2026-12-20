@@ -1,0 +1,243 @@
+/* Bloom's two ways to make a piece yours share one control and one edit session. */
+.piece-studio {margin:16px 0 20px;container-type:inline-size;overflow-anchor:none}
+.piece-studio [hidden] {display:none!important}
+.customise-pair {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;isolation:isolate;
+  border:1px solid #e9d7dc;border-radius:22px;background:linear-gradient(112deg,#ffe9d2,#fff2e9 38%,#fdf1f4 52%,#f0e2fa);
+}
+.customise-pair::after {
+  content:"";position:absolute;left:50%;top:21%;height:58%;width:1px;background:#8e667b40;pointer-events:none
+}
+.customise-pair button {
+  display:flex;align-items:center;justify-content:center;gap:5px;min-height:84px;padding:7px 6px 7px 2px;
+  color:#573b60;font:520 .86rem/1.35 var(--sans);letter-spacing:-.015em;text-align:left;
+  background:none;border:1.5px solid transparent;border-radius:21px;position:relative
+}
+.customise-pair button:first-child {color:#71402f}
+.customise-pair button em {
+  display:flex;align-items:baseline;gap:8px;margin-top:3px;
+  font:italic 475 1.73rem/1 var(--reading);letter-spacing:-.04em
+}
+.customise-pair button svg {align-self:center;stroke-width:1.8;margin-top:-4px}
+.customise-pair .tool-art {
+  display:block;flex:0 1 72px;aspect-ratio:1;min-width:0;
+  background:var(--bloom-customise) 0 50% / 200% 100% no-repeat;filter:drop-shadow(0 4px 3px #733c2524)
+}
+.customise-pair [data-customise=design] .tool-art {background-position:100% 50%}
+.customise-pair [aria-expanded=true] {background:#ffffff47;border-color:currentColor;z-index:1}
+.customise-pair [aria-expanded=true] svg {transform:rotate(180deg)}
+.customise-pair [aria-expanded=true] .tool-art {transform:rotate(-5deg) scale(1.05)}
+.tool-review {
+  display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:17px
+}
+.tool-review .tool-zoom {flex:none;position:relative;width:clamp(56px,19%,76px);padding:0;border:0;background:var(--surface);border-radius:16px;color:var(--wine)}
+.tool-zoom img {width:100%;height:auto;aspect-ratio:1;mix-blend-mode:multiply;object-fit:contain;border-radius:inherit}
+.tool-zoom svg {position:absolute;bottom:4px;right:4px}
+.tool-review {position:sticky;top:var(--header-size);z-index:3;background:var(--paper)}
+.piece-studio[data-active=price] #price-tools :is(button,input,a),.piece-studio[data-active=design] #design-tools :is(input,button,select,summary,a) {scroll-margin-top:104px}
+.tool-value {flex:1;min-width:0}
+.tool-value strong {display:block;color:var(--ink);font:610 1.22rem/1.3 var(--sans);letter-spacing:-.035em}
+.tool-value span {display:block;color:var(--muted);font:480 .8rem/1.45 var(--sans);margin-top:2px}
+.tool-review button,.limit-entry button {min-height:44px;padding:6px;font:610 .85rem/1.25 var(--sans);min-width:44px}
+.tool-review [data-undo-tools] {text-decoration:none;color:var(--wine)}
+.tool-review [data-undo-tools]:disabled {color:var(--muted);opacity:.65;cursor:default}
+.tool-review [data-done-tools] {padding-inline:18px;background:var(--paper);color:var(--wine);border-radius:40px;border:1px solid var(--wine)}
+.purity-picker {margin:0;padding:0;border:0;min-width:0}
+.purity-picker legend,.piece-budget label {
+  display:block;font:600 .96rem/1.4 var(--sans);padding:0;letter-spacing:-.01em;margin:0 0 10px
+}
+.purity-picker > div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.purity-picker button {
+  padding:12px 1px 11px;font:590 .94rem/1.3 var(--sans);background:var(--paper);border-radius:14px;
+  border:1px solid var(--line);color:var(--ink);letter-spacing:-.012em;overflow-wrap:normal
+}
+.purity-picker button small {display:block;margin-top:3px;font:495 .8rem/1.4 var(--sans);letter-spacing:-.025em}
+.purity-picker [aria-pressed=true] {color:var(--garnet);border-color:var(--wine);background:#f6ecfa;box-shadow:inset 0 0 0 .5px var(--wine)}
+.product-info .purity-note {font-size:.8rem;line-height:1.53;margin:9px 0 21px;color:var(--muted)}
+.piece-budget {margin:0}
+.limit-entry {
+  display:flex;align-items:center;width:100%;gap:6px;border-radius:15px;border:1px solid var(--line);
+  padding:4px 4px 4px 14px;background:var(--paper);font:530 1.06rem var(--sans)
+}
+.limit-entry:focus-within {border-color:var(--wine)}
+.limit-entry input {
+  width:0;min-width:0;flex:1;padding:6px 0;border:none;border-radius:0;background:transparent;min-height:44px;
+  font:530 1rem var(--sans);color:var(--ink)
+}
+.limit-entry input::placeholder {color:var(--muted);font-weight:425}
+.limit-entry button {display:flex;align-items:center;gap:5px;border-radius:11px;background:var(--wine);padding-inline:14px 10px;color:white;border:0}
+#limit-answer:not(:empty) {margin:12px 0 0;color:var(--muted);font-size:.855rem;line-height:1.55}
+#limit-answer strong {display:block;font:585 .96rem/1.5 var(--sans);color:var(--ink)}
+#limit-answer span {display:block;margin-top:3px}
+.piece-budget .button {margin:12px 0 0;min-height:46px}
+#price-tools .text-link {display:flex;width:fit-content;align-items:center;gap:6px;min-height:44px;margin-top:6px;font-size:.85rem}
+.piece-studio .grade-trigger {margin:16px 0 8px}
+.piece-studio[data-active=price] .grade-trigger {margin:-17px 0 16px;border-top:0}
+.piece-studio[data-active=price] .purity-note {margin-bottom:16px}
+.piece-studio .finish-heading {min-height:40px}
+.piece-studio [data-purity-name] {color:var(--muted);font-size:.84rem;font-weight:500}
+.piece-studio .ring-size-row select,.piece-studio .piece-preferences :is(input,select),.piece-studio .lettering button {border-radius:13px}
+.piece-studio .engraving-sample {border-radius:18px}
+.piece-studio:not([data-active=design]) [data-finish-sample],.piece-studio[data-active=design] .metal-dot {display:none}
+.product-info .piece-studio[data-active=design] .metal-options .option-row [data-metal] {
+  display:flex;flex-direction:column;padding:6px 4px 11px;font-weight:525;gap:2px
+}
+.piece-studio [data-finish-sample] {width:min(70%,72px);height:auto;aspect-ratio:1;mix-blend-mode:multiply;object-fit:contain}
+.piece-studio[data-active=design] .metal-options {margin-bottom:8px}
+.piece-studio[data-active=design] .ring-size-row {padding-bottom:1px}
+@container (width >= 315px) {
+  .piece-studio[data-active=design] .ring-size-row {
+    display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px 9px;padding-top:7px
+  }
+  .piece-studio[data-active=design] .ring-size-row label {font-size:.855rem}
+  .piece-studio[data-active=design] .ring-size-row label span {font-size:.72rem}
+  .piece-studio[data-active=design] .ring-size-row > div:first-child {display:grid;justify-items:start}
+  .piece-studio[data-active=design] .ring-size-row button {font-size:.815rem;min-height:42px}
+  .piece-studio[data-active=design] .ring-size-row select {min-width:0;padding-inline:9px}
+  .piece-studio[data-active=design] .fit-chosen {grid-column:1/-1}
+}
+.piece-studio[data-active=design] .tool-review {padding-block:9px;margin-bottom:0}
+.piece-studio[data-active=design] .piece-preferences {margin-top:0}
+.piece-studio[data-active=design] .engraving-sample {aspect-ratio:3.12}
+.piece-studio[data-active=design] .engraving-sample :is(img,svg) {
+  position:absolute;width:100%;height:auto;top:50%;transform:translateY(-50%)
+}
+@media(min-width:761px) {
+  .product-view .gallery__stage {border-radius:32px}
+  .product-view .gallery__slide img {max-height:min(62svh,680px)}
+}
+@media(max-height:610px) and (max-width:760px) {
+  .product-layout .gallery {margin-bottom:2px}
+  .product-view .gallery__choices {margin-top:5px}
+  .product-view .product-lead h1 {font-size:1.44rem}
+  .product-layout {row-gap:4px}
+  .tool-review {position:relative;top:auto;padding-block:7px}
+  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(123px,calc(100svh - 436px),150px)}
+}
+@media(max-width:760px) {
+  :root:not([data-purchase-position=inline]) .piece-studio {margin-top:3px}
+  .customise-pair button {min-height:78px;gap:3px;font-size:.82rem}
+  .customise-pair .tool-art {flex-basis:62px}
+  .customise-pair button em {font-size:1.6rem}
+}
+@container (width < 335px) {
+  .customise-pair button {gap:3px;font-size:.76rem;min-height:70px;padding:7px 5px}
+  .customise-pair button em {font-size:1.42rem;gap:3px}
+  .customise-pair .tool-art {flex-basis:52px}
+  .tool-review {gap:5px}
+  .tool-review [data-done-tools] {padding-inline:12px}
+  .tool-value strong {font-size:1.05rem}
+  .tool-value span {font-size:.73rem}
+  .purity-picker > div {gap:4px}
+  .purity-picker button {font-size:.83rem}
+  .purity-picker button small {font-size:.73rem}
+  .limit-entry button {padding-inline:9px;font-size:.79rem}
+}
+@media(max-height:720px) and (max-width:760px) {
+  .customise-pair button {min-height:62px;padding-block:4px}
+  .customise-pair .tool-art {flex-basis:51px}
+}
+@media(hover:hover) {
+  .customise-pair button:hover {background:#fff6}
+  .purity-picker button:hover,.tool-review [data-done-tools]:hover {border-color:var(--wine);background:#f6ecfa}
+  .limit-entry button:hover {background:var(--garnet)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .customise-pair :is(.tool-art,svg) {transition:transform .22s var(--ease)}
+  .customise-pair button {transition:background-color .14s ease-out,border-color .14s ease-out}
+  .customise-pair button:active .tool-art {transform:scale(.94)}
+  .piece-studio[data-active=price] #price-tools,.piece-studio[data-active=design] #design-tools {animation:tool-appear .16s ease-out}
+  @keyframes tool-appear {from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)}}
+}
+
+/* The same illustrative stone library is used on product pages and in the full studio. */
+.stone-requests {container-type:inline-size;margin-bottom:14px}
+.stone-requests fieldset {position:relative;margin:0;border:none;padding:0;min-width:0}
+.stone-requests fieldset+fieldset {margin-top:22px}
+.stone-requests legend {display:flex;align-items:center;min-height:44px;padding:0;font:585 .95rem/1.3 var(--sans)}
+.stone-requests .cut-reset {position:absolute;right:0;top:-44px;min-height:44px;padding:0;font-size:.83rem}
+.stone-requests .cut-reset[aria-pressed=true] {text-decoration:none;color:var(--muted)}
+.stone-requests .cut-reset[aria-pressed=true]::before {content:"✓ ";font-size:1.05em}
+.stone-requests fieldset > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stone-requests fieldset > div button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--paper);
+  padding:10px 3px 11px;border:1px solid var(--line);border-radius:15px;
+  font:500 .795rem/1.3 var(--sans);color:var(--ink);min-width:0
+}
+.stone-requests fieldset > div [aria-pressed=true] {border-color:var(--wine);color:var(--garnet);background:#f6ecfa}
+.stone-requests p {color:var(--muted);font-size:.82rem;line-height:1.5;margin:10px 0 0}
+.facet {display:block;width:39px;aspect-ratio:1;background:var(--bloom-gems) 0 0/500% 200% no-repeat;filter:drop-shadow(0 3px 3px #3b215028)}
+.facet-1 {background-position:25% 0}
+.facet-2 {background-position:50% 0}
+.facet-3 {background-position:75% 0}
+.facet-4 {background-position:100% 0}
+.facet-5 {background-position:0 100%}
+.facet-6 {background-position:25% 100%}
+.facet-7 {background-position:50% 100%}
+.facet-8 {background-position:75% 100%}
+.facet-9 {background-position:100% 100%}
+.facet-none {position:relative;border-radius:50%;margin:5px;width:29px;border:1px solid var(--muted);background:none}
+.facet-none::before {content:"";position:absolute;top:50%;left:0;width:100%;height:1px;background:var(--muted);transform:rotate(-45deg)}
+@container (width > 540px) {
+  .stone-requests fieldset > div {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .stone-requests .facet,.piece-studio [data-finish-sample] {transition:transform .18s var(--ease)}
+  .stone-requests [aria-pressed=true] .facet,.piece-studio [aria-pressed=true] [data-finish-sample] {transform:scale(1.075)}
+}
+@media(hover:hover) {
+  .stone-requests fieldset > div button:hover {border-color:var(--wine)}
+}
+
+/* A quiet background for real catalogue photos. The material line follows the selection. */
+.product-view .gallery__stage {background:radial-gradient(ellipse at 53% 46%,#fff9f1 0%,transparent 71%),linear-gradient(119deg,#f2e9f5,#fbebdf)}
+.product-view .gallery-thumb[aria-pressed=true] {background:#fbefdd;border-color:var(--wine)}
+.product-view .gallery__stage [data-photo-step] {display:none}
+.product-lead .piece-composition {
+  font:480 clamp(.82rem,1.1vw,.94rem)/1.48 var(--sans);letter-spacing:.003em;
+  color:var(--muted);margin:6px 0 3px;text-wrap:pretty
+}
+@media(min-width:761px) {
+  .product-view .gallery__stage [data-photo-step]:not([hidden]) {
+    display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);
+    height:44px;width:44px;border-radius:50%;border:1px solid #f2e4e9;background:#fffbf5df;color:var(--wine)
+  }
+  .gallery__stage [data-photo-step="-1"] {left:12px}
+  .gallery__stage [data-photo-step="1"] {right:12px}
+  .product-view .gallery__stage [data-photo-step]:hover {border-color:var(--wine);background:var(--paper)}
+}
+@media(max-width:760px) and (max-height:720px) {
+  .product-lead .piece-composition {font-size:.765rem;margin-block:3px 0}
+}
+@media(max-width:760px) and (max-height:610px) {
+  .product-lead .piece-composition {display:none}
+}
+
+/* Text enlargement needs space for prices and touch targets, even in a narrow pane. */
+.product-view .origin-options .option-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.4rem),1fr))}
+.product-view .product-actions {container-type:inline-size}
+@container (width < 17rem) {
+  .piece-studio .customise-pair {grid-template-columns:1fr}
+  .piece-studio .customise-pair::after {left:10%;top:50%;width:80%;height:1px}
+  .piece-studio .customise-pair button {gap:10px}
+  .customise-pair .tool-art {flex:0 1 70px}
+  .tool-review {position:static;display:grid;grid-template-columns:auto 1fr}
+  .tool-review .tool-zoom {width:65px}
+  .tool-value strong {overflow-wrap:anywhere}
+  .piece-studio .grade-trigger span {flex-wrap:wrap;gap:6px}
+  .piece-studio .grade-trigger strong {margin:0}
+  .piece-studio .purity-picker > div,.stone-requests fieldset > div {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stone-requests fieldset > div button,.piece-studio .lettering button {overflow-wrap:anywhere}
+  .stone-requests .cut-reset {position:static;margin-bottom:12px}
+  .limit-entry {flex-wrap:wrap;padding:7px 10px}
+  .limit-entry button {flex-basis:100%;justify-content:center;min-height:50px}
+  .piece-studio[data-active=design] .ring-size-row {display:block}
+  .piece-studio .lettering {grid-template-columns:1fr}
+  .product-info .metal-options .option-row {grid-template-columns:1fr}
+  .product-info .metal-options .option-row [data-metal] {flex-direction:row;gap:12px;justify-content:center}
+  .piece-studio .metal-options .option-row [data-finish-sample] {width:60px}
+  .product-actions .consult-piece svg {display:none}
+  .product-info .product-actions .button {padding-inline:3px;white-space:normal;overflow-wrap:anywhere}
+  .product-info .product-actions .add-to-bag span:not(:empty):before {content:none}
+  .piece-studio .tool-review~:is(#price-tools,#design-tools) :is(button,input,select,summary) {scroll-margin-top:10px}
+}

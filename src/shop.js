@@ -1,3 +1,4 @@
+import {productTools, attachProductTools} from './product-tools.js'
 import {profile} from './preferences.js'
 import {quoteHeading,gradeControl,customise,serviceLinks,attachDesign} from './personalise.js'
 import {gradeNames,quoteFor} from './pricing.js'
@@ -339,6 +340,8 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
             <button type="button" class="save-piece" aria-label="Save to shortlist">${icon('heart')}</button>
             <button type="button" class="piece-share" aria-label="Share this piece" data-share-piece>${icon('share',19)}</button>
             <button type="button" class="piece-try" data-try aria-haspopup="dialog">${icon('camera',17)}Try on</button>
+            <button type="button" data-photo-step="-1" aria-label="Previous photo">${icon('left',21)}</button>
+            <button type="button" data-photo-step="1" aria-label="Next photo">${icon('right',21)}</button>
             <span aria-hidden="true" class="gallery__enlarge">${icon('expand',18)}</span>
           </div>
           <div class="gallery__choices" role="group" aria-label="Photo angles"></div>
@@ -347,6 +350,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
         <div class="product-lead">
           ${editing ? `<p class="editing-caption">${original ? original.qty > 1 ? 'Editing all ' + original.qty + ' pieces in this bag item' : 'Editing a piece in your bag' : 'Your bag has changed. Open it to review your pieces.'}</p>` : ''}
           <h1 id="product-name">${escapeHTML(product.name)}</h1>
+          <p class="piece-composition"></p>
           ${product.sameName ? `<p class="piece-reference">Catalogue ref. ${escapeHTML(product.sourceId)}</p>` : ''}
         </div>
         <section class="product-info" aria-label="Price and jewellery options">
@@ -359,20 +363,22 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
               <a class="button view-after-add" href="#/bag" hidden>View bag ${icon('arrow',19)}</a>
             </div>
           </div>
-          ${gradeControl(product)}
-          <fieldset class="piece-options metal-options">
-            <legend class="visually-hidden">Gold colour</legend>
-            <div class="finish-heading">
-              <span aria-hidden="true">Gold colour</span>
-              <a class="price-options" data-product-action="customise-price" href="#/customise-price">
-                <span data-purity-name>18 KT</span> · Price options ${icon('right',15)}
-              </a>
+          <div class="piece-studio">
+            ${productTools(gradeControl(product))}
+            <div id="design-tools">
+              <fieldset class="piece-options metal-options">
+                <legend class="visually-hidden">Gold colour</legend>
+                <div class="finish-heading">
+                  <span aria-hidden="true">Gold colour</span>
+                  <span data-purity-name>18 KT</span>
+                </div>
+                <div class="option-row">
+                  ${product.finishes.map(({id, label}) => `<button type="button" data-metal="${escapeHTML(id)}" aria-pressed="false"><span class="metal-dot metal-dot--${escapeHTML(id)}" aria-hidden="true"></span><img data-finish-sample="${escapeHTML(id)}" alt="" width="74" height="74">${escapeHTML(label)}</button>`).join('')}
+                </div>
+              </fieldset>
+              ${customise(product,preferences,singular)}
             </div>
-            <div class="option-row">
-              ${product.finishes.map(({id, label}) => `<button type="button" data-metal="${escapeHTML(id)}" aria-pressed="false"><span class="metal-dot metal-dot--${escapeHTML(id)}" aria-hidden="true"></span>${escapeHTML(label)}</button>`).join('')}
-            </div>
-          </fieldset>
-          ${customise(product,preferences,singular)}
+          </div>
           ${serviceLinks(product)}
           <label class="share-fallback" hidden>Product link to share<input type="url" readonly></label>
           <div class="product-notes">
@@ -423,6 +429,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const strip = gallery.querySelector('.gallery__strip')
   const photoCount = gallery.querySelector('.gallery__count')
   const choices = gallery.querySelector('.gallery__choices')
+  const photoSteps = gallery.querySelectorAll('[data-photo-step]')
   const dialog = container.querySelector('.photo-dialog')
   const photoViewport = dialog.querySelector('.photo-dialog__viewport')
   const zoom = photoViewport.querySelector('img')
@@ -455,6 +462,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
       if (!selected) slide.setAttribute('aria-hidden', 'true')
     })
     choices.hidden = photoCount.hidden = finish.images.length <= 1
+    for (const step of photoSteps) step.hidden=choices.hidden
     photoCount.textContent = `Photo ${viewIndex + 1} of ${finish.images.length}`
     for (const button of choices.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.view) === viewIndex))
@@ -480,9 +488,16 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     }
   }
 
+  let stripWidth
   function alignPhoto() {
+    stripWidth=strip.clientWidth
     strip.scrollLeft = strip.children[viewIndex].offsetLeft
   }
+
+  // A change of viewport width should preserve the chosen camera angle.
+  const observeGallery=new ResizeObserver(()=>{
+    if (strip.clientWidth && stripWidth!==strip.clientWidth) alignPhoto()
+  })
 
   function syncSaveButton() {
     const entry = savedPieces(product)[0]
@@ -511,14 +526,43 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     const publicUrl = new URL(product.source)
     publicUrl.searchParams.set('variant', finish.variantId)
     container.querySelector('[data-live-tool="price"]').href = publicUrl.href
+    const detail=quoteFor(product,{origin,preferences}).detail
+    const composition=container.querySelector('.piece-composition')
+    const customStone=[preferences.shape,preferences.stone==='None'?'No stones':preferences.stone].filter(Boolean)
+    const pictured=hasDiamonds ? detail?.carats && detail.carats+' ct diamonds' : detail?.grams && detail.grams+' g'
+    composition.textContent=[
+      (preferences.purity||'18 KT')+' '+finish.label.toLowerCase(),
+      customStone.length?customStone.join(' · '):pictured,
+      preferences.size?'Size '+preferences.size:'',preferences.engraving?'Engraved':''
+    ].filter(Boolean).join('  ·  ')
     personalisation.update()
     syncSaveButton()
   }
 
-  const personalisation=attachDesign(container,product,()=>({metal:finish.id,origin,preferences}),()=>{markAdded(false);saveSelection()})
+  const getSelection=()=>({metal:finish.id,origin,preferences})
+  const tools=attachProductTools(container,product,{getSelection,getPhoto:()=>finish.images[viewIndex],apply:applySelection,onToggle:saveSelection,inBag:()=>!added.hidden})
+  const personalisation=attachDesign(container,product,getSelection,()=>{markAdded(false);saveSelection()},tools.refresh)
+
+  function applySelection(next,inBag=false) {
+    const changeFinish=next.metal!==finish.id
+    if (changeFinish) {
+      const currentAngle=finish.images[viewIndex].label
+      finish=product.finishes.find(({id})=>id===next.metal)
+      viewIndex=Math.max(0,finish.images.findIndex(({label})=>label===currentAngle))
+      updateGallery(true)
+    }
+    origin=next.origin
+    if (next.preferences!==preferences) {
+      for (const key of Object.keys(preferences)) delete preferences[key]
+      Object.assign(preferences,next.preferences)
+      personalisation.restore()
+    }
+    markAdded(inBag)
+    saveSelection()
+  }
 
   function saveSelection() {
-    if (!editing || original) updateHash(route, {...returnParams(), metal: finish.id, origin, view: viewIndex + 1, spec: rememberPreferences(preferences)})
+    if (!editing || original) updateHash(route, {...returnParams(), metal: finish.id, origin, view: viewIndex + 1, spec: rememberPreferences(preferences), panel: tools.active})
     syncOptions()
   }
 
@@ -530,9 +574,14 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   }
 
   strip.addEventListener('scroll', () => {
-    if (!strip.clientWidth) return
+    if (!strip.clientWidth || stripWidth!==strip.clientWidth) return
     selectPhoto(Math.round(strip.scrollLeft / strip.clientWidth))
   }, {passive: true})
+
+  for (const step of photoSteps) step.onclick=()=>{
+    selectPhoto((viewIndex+Number(step.dataset.photoStep)+finish.images.length)%finish.images.length)
+    alignPhoto()
+  }
 
   choices.addEventListener('click', (event) => {
     const choice = event.target.closest('button[data-view]')
@@ -550,12 +599,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
 
   for (const button of finishButtons) button.addEventListener('click', () => {
     if (button.dataset.metal === finish.id) return
-    markAdded(false)
-    const currentAngle = finish.images[viewIndex].label
-    finish = product.finishes.find(({id}) => id === button.dataset.metal)
-    viewIndex = Math.max(0, finish.images.findIndex(({label}) => label === currentAngle))
-    updateGallery(true)
-    saveSelection()
+    applySelection({...getSelection(),metal:button.dataset.metal})
   })
 
   for (const button of originButtons) button.addEventListener('click', () => {
@@ -622,6 +666,12 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     })
   }
 
+  let photoOpener
+  container.querySelector('.tool-zoom').addEventListener('click',event=>{
+    photoOpener=event.currentTarget
+    setZoom('fit')
+    dialog.showModal()
+  })
   strip.addEventListener('click', (event) => {
     const slide = event.target.closest('[data-photo-index]')
     if (!slide) return
@@ -637,7 +687,8 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     if (event.target === dialog) dialog.close()
   })
   dialog.addEventListener('close', () => {
-    if (strip.isConnected) strip.children[viewIndex].focus({preventScroll: true})
+    if (strip.isConnected) (photoOpener||strip.children[viewIndex]).focus({preventScroll:true})
+    photoOpener=null
   })
 
   add.addEventListener('click', async () => {
@@ -690,10 +741,12 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   })
 
   updateGallery()
+  observeGallery.observe(strip)
   syncOptions()
   const panel=params.get('panel')
   const openPanel=requestAnimationFrame(()=>{
     if (!add.isConnected)return
+    if (panel==='price' || panel==='design') tools.open(panel)
     if (panel==='quote') container.querySelector('[data-breakdown]')?.click()
     if (panel==='grade') container.querySelector('[data-grades]')?.click()
     if (panel==='try') container.querySelector('[data-try]')?.click()
@@ -728,6 +781,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const unwatch = watchShortlist(syncSaveButton)
   return () => {
     cancelAnimationFrame(openPanel)
+    observeGallery.disconnect()
     observeSlot?.disconnect()
     viewport?.removeEventListener('resize', syncKeyboard)
     container.removeEventListener('focusin', syncKeyboard)

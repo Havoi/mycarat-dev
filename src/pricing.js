@@ -25,7 +25,9 @@ export function quoteFor(product, {origin,preferences = {}} = {}) {
   const key = origin === 'natural' && !gold ? 'natural' : 'lab'
   const tier = gold ? 0 : Math.max(0, gradeNames.indexOf(preferences.grade))
   const prices = row[key+'Grades']
-  if(row.byRequest || (tier && !prices?.[tier]))return {product:product.id,currency:'INR',basis:'request',date:catalogueDate,origin:key,tier,total:null,components:[],review:[]}
+  // A different purity cannot be estimated without a gold component.
+  const missingGold = preferences.purity && preferences.purity!=='18 KT' && !row[key+'Detail']
+  if(row.byRequest || missingGold || (tier && !prices?.[tier]))return {product:product.id,currency:'INR',basis:'request',date:catalogueDate,origin:key,tier,total:null,components:[],review:[]}
   const publishedBase = row[key] ?? product.price
   const publishedDetail = row[key+'Detail']
   let detail = publishedDetail

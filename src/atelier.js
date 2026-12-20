@@ -3,12 +3,12 @@ import {quoteFor,gradeNames,grades,originName} from './pricing.js'
 import {icon,money,breadcrumbs,href,sheet,escapeHTML as esc} from './view.js'
 import {contextFor} from './value.js'
 import {chooseRingSize} from './services.js'
-import {engravingEditor,sizing,pickWrist,gradePicker,choicesFor} from './personalise.js'
+import {engravingEditor,stoneChoices,chooseStone,sizing,pickWrist,gradePicker,choicesFor} from './personalise.js'
 import {rememberPreferences,keepEstimate,storePiece,savedPieces,profile} from './preferences.js'
 
 const pricePath='#/customise-price'
 const designPath='#/customise-design'
-import {budgetSuggestion,purityChoices} from './budget.js'
+import {budgetSuggestion,budgetChanges,purityChoices} from './budget.js'
 const selectedPhoto=finish=>finish.images.find(photo=>photo.label==='Angled view')||finish.images[0]
 const gem = (name,size='')=>`<span class="bloom-object bloom-${name} ${size}" aria-hidden="true"></span>`
 const titleFor = price => price?'Customise price':'Customise design'
@@ -120,23 +120,6 @@ function setBudget(container,piece,selection,initial,apply) {
   const field=dialog.querySelector('input')
   const answer=dialog.querySelector('.budget-answer')
   let result
-  function changesFor(next) {
-    const previous=selection.preferences||{}
-    const chosen=next.preferences||{}
-    const changes=[]
-    if ((previous.purity||'18 KT')!==(chosen.purity||'18 KT')) {
-      changes.push(`${chosen.purity||'18 KT'} gold instead of ${previous.purity||'18 KT'}`)
-    }
-    if (piece.material!=='gold') {
-      const stones=originName(next.origin,piece)
-      const start=originName(selection.origin,piece)
-      if (start!==stones) changes.push(`${stones} diamonds instead of ${start.toLowerCase()}`)
-      const was=previous.manual||previous.grade||'Classic'
-      const grade=chosen.manual||chosen.grade||'Classic'
-      if(was!==grade) changes.push(`${grade} grade instead of ${was}`)
-    }
-    return changes.map(change=>`<p>${esc(change)}.</p>`).join('')
-  }
   function assess() {
     const value=field.valueAsNumber
     if(!field.validity.valid) {
@@ -149,7 +132,7 @@ function setBudget(container,piece,selection,initial,apply) {
       answer.innerHTML=`<strong>Your choices fit</strong><p>${money(original)} · ${value===original?'Exactly your limit':money(value-original)+' below your limit'}.</p>
         <button type="submit" class="button">Keep these choices</button>`
     } else if(result) {
-      answer.innerHTML=`<strong>${money(result.amount)}</strong>${changesFor(result.next)}
+      answer.innerHTML=`<strong>${money(result.amount)}</strong>${budgetChanges(piece,selection,result.next).map(change=>`<p>${esc(change)}.</p>`).join('')}
         <p>${money(original-result.amount)} less than your current choice.</p>
         <button type="submit" class="button">Try this combination ${icon('arrow',18)}</button>`
     } else {
@@ -350,10 +333,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
       document.fonts.ready.then(()=>{if(input.isConnected)etch()})
     } else {
       options.innerHTML=`${sizing(product,prefs)}
-        ${diamond?`<h3>Stone colour request</h3><div class="colour-gems">
-          ${[['','As shown'],['Ruby red','Ruby'],['Sapphire blue','Sapphire'],['Tanzanite violet','Tanzanite'],['Emerald green','Emerald']].map(([value,label],i)=>`<button type="button" data-stone-colour="${value}" aria-pressed="${press(prefs.stone,value)}"><i class="gem-dot gem-dot-${i}"></i>${label}</button>`).join('')}
-        </div>`:''}
-        <p class="reward-note">The photo shows the original setting. Changes to the stone or fit need a jeweller’s confirmation.</p>`
+        ${stoneChoices(product,prefs)}`
       if(fitChoice()){
         const field=fitChoice()
         field.onchange=e=>{
@@ -379,7 +359,8 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     else if (data.purity) {setPreference('purity',data.purity==='18 KT'?'':data.purity);attr='data-purity'}
     else if (data.stoneOrigin) {selection.origin=data.stoneOrigin;delete selection.preferences.manual;attr='data-stone-origin'}
     else if (data.stoneGrade) {setPreference('grade',data.stoneGrade==='Classic'?'':data.stoneGrade);delete selection.preferences.manual;attr='data-stone-grade'}
-    else if (button.hasAttribute('data-stone-colour')) {setPreference('stone',data.stoneColour);attr='data-stone-colour'}
+    else if (button.hasAttribute('data-stone-shape')) {chooseStone(selection.preferences,'shape',data.stoneShape);attr='data-stone-shape'}
+    else if (button.hasAttribute('data-stone-colour')) {chooseStone(selection.preferences,'stone',data.stoneColour);attr='data-stone-colour'}
     else return
     drawOptions('['+attr+'="'+button.getAttribute(attr)+'"]')
     refresh()

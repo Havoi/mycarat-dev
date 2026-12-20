@@ -14,6 +14,9 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 | Try a budget, grade or gold purity | `#/customise-price` |
 | Try a finish or engraving | `#/customise-design` |
 | Explore a ring | `#/piece/baguette-brilliance-half-eternity-ring` |
+| Try a ₹32,000 budget on that ring | `#/piece/baguette-brilliance-half-eternity-ring?panel=price` |
+| Preview lettering on the same ring | `#/piece/baguette-brilliance-half-eternity-ring?panel=design` |
+| Compare stone shapes and colours | `#/piece/bloom-halo-solitaire-pendant?panel=design` |
 | Compare two saved estimates | `#/quotes` |
 | Start a bespoke brief or consultation | `#/custom` or `#/consult` |
 | Estimate an exchange or choose an appointment | `#/services/exchange` or `#/services/appointment` |
@@ -23,13 +26,17 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 
 Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
 
-## Bloom 0.3.1
+## Bloom 0.4.0
 
 The opening campaign keeps the original hand and flower photograph. The category and finish controls use matching jewellery photographs. The original campaign lettering is paired with Newsreader for product names and Plus Jakarta Sans for controls. The font licences are in `assets/`.
 
 Open a product to see **View quote**. Cards and quick views show the price only. On phones **Consult** and **Add to bag** stay visible above the bottom safe area from the first screen. They move out of the way of an on-screen keyboard. To compare with buttons that appear below the price first, open **Theme settings → Product pages → Mobile purchase buttons**. In the local preview, use `/?purchase=inline#/piece/baguette-brilliance-half-eternity-ring`.
 
-Use **Price options** next to Gold colour to try a different purity or set a budget. Open **Engraving & design** for lettering and the design studio. The campaign tiles for both tools stay on Home.
+The two controls below the quote open directly on the product. Switch between them to keep working on the same selection. **Undo** restores the choices from when you opened the tools. **Done** closes them and keeps your choices. Adding or updating a bag line is a separate action.
+
+- **Customise price** compares complete estimates for the same piece at four gold purities. Choose a diamond origin or grade, or enter a budget and select **Find a match**. A match shows every change and only applies when you select **Use this price**. If the catalogue lacks enough information to estimate a purity, the piece needs an individual quote.
+- **Customise design** shows catalogue photos in each available finish. Tap the small photo to enlarge it. For rings and bracelets you can choose a size or open the fit guide. Try an inscription on a sample band. Stone swatches illustrate requests, and the jeweller confirms the final details and cost.
+- The full studios are available from each tool, Home and the existing navigation. The product link keeps private preferences in a session-specific reference. Direct links to the panels start a fresh editing session.
 
 The sample member starts with ₹87,000 of annual eligible spend. The preview uses the [GoldBack membership levels](https://mycarat.in/pages/goldback) and credits whole rupees at the current rate after redemption. Confirmed preview orders increase eligible spend for subsequent purchases. The backend will supply the loyalty period, eligible total, rounding and rate.
 

@@ -49,7 +49,13 @@ for(const p of products){
         assert.equal(changed.basis,'preview',check)
         assert.equal(changed.detail.kt,14,check)
         assert.ok(changed.total < q.total,check)
-      } else assert.equal(changed.total,q.total,check)
+      } else {
+        assert.equal(changed.basis,'request',check)
+        assert.equal(changed.total,null,check)
+        assert.deepEqual(changed.components,[],check)
+        options++
+        continue
+      }
       assert.equal(changed.components.reduce((sum,item)=>sum+item.amount,0),changed.total,check)
       assert.deepEqual(changed.review,['gold purity','engraving'],check)
       options++

@@ -18,6 +18,8 @@
     {{ 'bloom-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {% style %}
       :root {
+        --bloom-gems: url('{{ 'bloom-gems.webp' | asset_url }}');
+        --bloom-customise: url('{{ 'bloom-customise.webp' | asset_url }}');
         --bloom-tools: url('{{ 'bloom-tools.webp' | asset_url }}');
         --bloom-materials: url('{{ 'bloom-materials.webp' | asset_url }}');
       }
