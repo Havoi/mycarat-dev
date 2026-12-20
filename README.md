@@ -23,7 +23,7 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 
 Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
 
-## Bloom 0.3.0
+## Bloom 0.3.1
 
 The opening campaign keeps the original hand and flower photograph. The category and finish controls use matching jewellery photographs. The original campaign lettering is paired with Newsreader for product names and Plus Jakarta Sans for controls. The font licences are in `assets/`.
 

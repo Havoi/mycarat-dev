@@ -39,7 +39,7 @@ export function quoteHeading(product){
              <span>${label} ${icon('tick',14)}</span><strong id="estimate-${o}">${money(options[o]||product.price)}</strong></button>`
         }).join('')}
       </div>
-    </fieldset>`:`<div class="price-line"><strong>${money(product.price)}</strong><span>Gold jewellery</span></div>`}
+    </fieldset>`:`<div class="price-line"><strong data-gold-total>${money(product.price)}</strong><span>Gold jewellery</span></div>`}
     <div class="quote-strip"><span data-quote-status role="status">Estimate · 17 Dec 2026</span>
       <button type="button" class="link-button" data-breakdown aria-haspopup="dialog">View quote ${icon('right',15)}</button>
     </div>`
@@ -267,6 +267,10 @@ export function attachDesign(container,product,getSelection,change) {
       current=quote
       trigger.disabled=!!pending
       trigger.toggleAttribute('data-retry',!!error)
+      // The heading and bag action must reflect the exact same selection.
+      // This also covers a different purity on a piece without diamonds.
+      const headline=field(diamond?'#estimate-'+origin:'[data-gold-total]')
+      headline.textContent=quote?money(quote.total):pending?'Updating…':'Unavailable'
       const byRequest=quote?.basis==='request'
       field('[data-offers]').hidden=!quote?.total
       field('[data-action-price]').hidden=!quote?.total
