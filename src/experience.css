@@ -84,7 +84,7 @@ html:has(dialog[open]){overflow:hidden}
 .panel-body>h3{font:400 1.43rem/1.25 var(--serif);letter-spacing:-.035em;margin:14px 0 6px}
 .panel-body .small-print,.quote-notice,.manual-grade p,.try-progress{font:400 .82rem/1.55 var(--sans);color:var(--muted);margin:9px 0}
 .panel-piece{display:flex;align-items:center;gap:15px;margin-bottom:16px}
-.panel-piece img{width:76px;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;border-radius:4px;background:var(--surface)}
+.panel-piece img{width:76px;aspect-ratio:1;object-fit:contain;mix-blend-mode:normal;border-radius:4px;background:var(--surface)}
 .panel-piece h3{font:400 1.2rem/1.2 var(--serif);letter-spacing:-.025em;margin-bottom:4px}
 .panel-piece p{font-size:.82rem;line-height:1.5;color:var(--muted)}
 .quote-grand{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:6px;background:var(--claret-dark);color:var(--light);padding:15px 17px}
@@ -141,13 +141,13 @@ html:has(dialog[open]){overflow:hidden}
 .value-story{display:grid;grid-template-columns:1fr 30%;gap:16px;align-items:center}
 .value-story h1{font:400 clamp(2.05rem,8.3vw,3.85rem)/1.05 var(--serif);letter-spacing:-.055em;margin-block:8px 10px;overflow-wrap:normal}
 .value-story img{width:100%;height:100%;max-height:225px;object-fit:cover;border-radius:6px}
-.reward-story img{object-fit:contain;mix-blend-mode:multiply}
+.reward-story img{object-fit:contain;mix-blend-mode:normal}
 .value-kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-size:.72rem;font-weight:600}
 .value-story p:not(.value-kicker),.value-form>p,.value-notes p,.how-steps li,.exchange-recap p{color:var(--muted);font-size:.92rem;line-height:1.55}
 .value-form{min-width:0}
 .value-spread h2,.purchase-options h2{font:400 clamp(1.54rem,4vw,2.1rem)/1.2 var(--serif);letter-spacing:-.04em;margin-bottom:16px}
 .return-selection{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:6px;background:var(--surface);color:var(--accent);font-size:.93rem;font-weight:550;line-height:1.35;margin-bottom:20px;text-decoration:none}
-.return-selection img{mix-blend-mode:multiply;object-fit:contain}
+.return-selection img{mix-blend-mode:normal;object-fit:contain}
 .return-selection small{display:block;font-weight:400;margin-top:4px;color:var(--muted)}
 .return-selection svg:last-child{flex:none;margin-left:auto}
 .value-form form{display:grid;gap:16px}

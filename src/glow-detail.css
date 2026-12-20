@@ -1,0 +1,337 @@
+/* Golden Hour has a centred hallmark with two tools to the left and three to the right. */
+body:not([data-page]) .house-ribbon{display:flex}
+[data-design=golden-hour] .site-header__inner{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+[data-design=golden-hour] .site-header__inner .header-tools{margin-left:0}
+[data-design=golden-hour] .site-header__inner .wordmark{letter-spacing:-.058em;font-size:clamp(1.35rem,6.15vw,2rem)}
+@media(max-width:365px){
+  .site-header__inner{width:calc(100% - 8px)}
+  .site-header__inner :is(.utility-link,.menu-control){width:clamp(35px,11.6vw,41px)}
+  [data-design=golden-hour] .site-header__inner .wordmark{font-size:clamp(6.4vw,1.1rem,7vw)}
+}
+@media(min-width:901px) and (max-width:1200px){
+  .site-header .header-nav{gap:1.25vw}
+  .header-nav summary{font-size:.86rem}
+}
+@media(min-width:901px) and (max-width:1050px){
+  .header-nav .header-services{display:none}
+}
+.menu-featured,.menu-services{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding-block:8px}
+.menu-links :is(.menu-featured,.menu-services) a{border:0;justify-content:flex-start;gap:8px;font:500 clamp(.82rem,3.5vw,.935rem)/1.32 var(--sans);min-height:44px;color:var(--claret)}
+.menu-links :is(.menu-featured,.menu-services) svg{color:var(--gold)}
+.menu-links .menu-services a:first-child{grid-column:1/-1;justify-content:space-between;font:400 1.55rem/1.2 var(--display);letter-spacing:-.035em}
+.menu-featured{padding-block:4px}
+.menu-services{padding-top:6px}
+.menu-links>a,.menu-categories summary{font:400 1.48rem/1.2 var(--display);letter-spacing:-.029em}
+.menu-types a,.menu-care a{font-size:.92rem;min-width:0}
+@media(max-width:360px){
+  .menu-links :is(.menu-featured,.menu-services) a{gap:4px}
+  .menu-links :is(.menu-featured,.menu-services) svg{width:16px;height:16px}
+}
+/* Photos dissolve. The captions have separate timing so the two stories never overlap. */
+[data-design=golden-hour] .campaign-steps button{width:38px}
+.campaign-steps button::before{width:80%}
+.campaign-steps button[aria-pressed=true]::before{height:3px}
+.campaign-story:not(.is-current) .campaign-copy{visibility:hidden}
+.campaign-copy{min-width:0;max-width:calc(100% - 12px)}
+.campaign-copy h1,.campaign-copy h2{text-wrap:balance}
+[data-design=golden-hour] .campaign-copy :is(h1,h2){white-space:normal;letter-spacing:-.043em;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  .campaign-story{transition:opacity .145s ease-in}
+  .campaign-story.is-current{transition:opacity .185s ease-out .125s}
+  .campaign-story.is-current .campaign-copy{animation:read-caption .4s var(--ease) .19s both}
+  .campaign[data-intro] .campaign-story.is-current .campaign-copy{animation-delay:0s}
+  @keyframes read-caption{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+}
+@media(max-width:365px) and (orientation:portrait){
+  [data-design=golden-hour] .campaign-copy :is(h1,h2){font-size:10.65vw;margin-bottom:.26em}
+  [data-design=golden-hour] .campaign-copy{margin-bottom:43px}
+  [data-design=golden-hour] .campaign-copy a{min-height:44px;padding:10px 18px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  html[data-design=golden-hour]{--header-size:50px;--tab-height:48px;--tab-inset:0px}
+  [data-design=golden-hour] .site-header__inner .wordmark{font-size:1.46rem}
+  .house-ribbon,body:not([data-page]) .house-ribbon{display:none}
+  [data-design=golden-hour] .campaign{min-height:clamp(212px,100svh - var(--header-size) - var(--tabs),45.5vw)}
+  [data-design=golden-hour] .campaign .campaign-copy{margin-block:10px 38px}
+  [data-design=golden-hour] .campaign-copy :is(h1,h2){font-size:clamp(2.48rem,min(7.15vw,14.2svh),4.55rem);line-height:.94;margin-bottom:.25em}
+  [data-design=golden-hour] .campaign-copy p{display:none}
+  [data-design=golden-hour] .campaign-copy a{min-height:44px;padding:9px 20px;font-size:.9rem}
+  [data-design=golden-hour] .campaign .campaign-controls{bottom:0}
+  [data-design=golden-hour] .story-portrait .campaign-photo img{object-position:38% 61%}
+}
+.hg-picks .shelf-heading{align-items:center}
+.hg-picks .shelf-heading h2{line-height:1.11;text-wrap:balance}
+.hg-picks .shelf-heading a{min-height:44px;flex-shrink:0}
+
+.jewel-card .card-tools{border-radius:6px}
+.hg-picks{padding-bottom:0}
+.hg-atelier .atelier-image img{object-position:50% 28%}
+.hg-keepsake img{object-position:74% center}
+@media(max-width:679px){
+  .hg-keepsake{min-height:clamp(385px,108vw,500px)}
+  .hg-keepsake:after{background:linear-gradient(0deg,#2b1005f5,#32140699 30%,transparent 58%)}
+  .hg-atelier .atelier-image img{aspect-ratio:1.22}
+}
+@media(min-width:680px){
+  .hg-keepsake img{object-position:50% 52%}
+}
+
+/* Keep metal, prices and stones in focus. Use a true italic on the jewellery invitations. */
+:is(.make-invitation,.studio-intro,.wallet-head,.reward-poster) em{font-family:var(--editorial);font-weight:500}
+.make-invitation{grid-template-columns:minmax(0,54%) minmax(0,46%);border-radius:5px;background:linear-gradient(105deg,#f7e5c9,#fcf0da);min-height:clamp(196px,45vw,280px)}
+.make-invitation:nth-child(even){background:linear-gradient(120deg,#f6e9d8,#f2dfc6)}
+.make-invitation img{width:46%;height:100%;border-radius:0;object-position:center}
+.make-invitation>div{padding:clamp(16px,4.2vw,36px);padding-right:10px}
+.make-invitation h2{font-size:clamp(1.8rem,7.4vw,2.75rem);letter-spacing:-.049em;line-height:1.04}
+.make-invitation h2 em{font-size:1.38em;margin-top:-.08em}
+.make-invitation p{max-width:16em;line-height:1.43;text-wrap:pretty;margin:9px 0}
+@media(max-width:365px),(min-width:760px) and (max-width:890px){
+  .make-invitation h2{font-size:1.56rem}
+  .make-invitation>div{padding-inline:13px 8px}
+}
+@media(min-width:760px){
+  .make-invitation{min-height:clamp(236px,23vw,365px)}
+  .make-invitation h2{font-size:clamp(1.7rem,3.1vw,2.98rem)}
+  .make-invitation>div{padding-left:clamp(20px,2.8vw,40px)}
+  .make-pair{gap:clamp(14px,2vw,32px)}
+  .make-invitation img{width:47.5%}
+}
+.studio-intro h1 em{font-size:1.29em}
+.design-desk{background:#f8eddc;border-color:var(--line)}
+.starter-pieces img{background:linear-gradient(145deg,#f5e7d6,#fff9f0);border-radius:6px}
+[data-design=golden-hour] :is(.quote-origin,.customise-pair,.customise-pair button){border-radius:6px}
+.customise-pair [data-customise=design] .tool-art{filter:sepia(.21) drop-shadow(0 4px 3px #733c2524)}
+/* The sun stamp belongs to the rewards programme. A separate crop leaves room for the balance. */
+.goldback-card,.reward-poster{
+  background:#351b0a;isolation:isolate;border-radius:8px;color:#ffefd9;position:relative;
+}
+.goldback-card::after,.reward-poster::after{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#311803af,transparent 61%),var(--reward-photo) center / cover no-repeat;
+}
+.goldback-card .coin-portrait,.reward-poster .bloom-coins{display:none}
+.goldback-card .wallet-points,.reward-poster .value-kicker{color:#f2d8b7}
+.reward-poster h1,.reward-poster h1 em{color:inherit}
+.goldback-card .button,.reward-poster .button{background:var(--cream);border-color:var(--cream);color:var(--claret-dark)}
+.goldback-card .button:hover,.reward-poster .button:hover{background:#fff;color:var(--ink)}
+.goldback-card .button:focus-visible,.reward-poster .button:focus-visible{outline-color:var(--cream)}
+.reward-poster p:not(.value-kicker){width:min(62%,310px);text-shadow:0 1px 6px #2e1606}
+.reward-poster::after{background:linear-gradient(90deg,#2c1104 7%,#2c1104aa 51%,transparent 80%),var(--reward-photo) 42% center / cover no-repeat}
+@media(max-width:630px){
+  .goldback-card::after{background:linear-gradient(100deg,#2e1509ba 5%,transparent 58%),var(--reward-photo) 50% center / cover no-repeat}
+  .reward-poster::after{background:linear-gradient(85deg,#2c1104d9 4%,#2c1104b8 49%,transparent 80%),var(--reward-photo) 45% center / cover no-repeat}
+}
+@media(prefers-reduced-motion:no-preference){
+  .goldback-card::after,.reward-poster::after{animation:reward-sunrise .65s var(--ease)}
+  @keyframes reward-sunrise{from{transform:scale(1.045);opacity:.75}to{transform:none;opacity:1}}
+}
+
+/* A clear photograph, then a dedicated row of finishes. Colour stays true at full zoom. */
+.jewel-card .card-tools{width:100%;padding:0;justify-content:flex-end;overflow:visible}
+.jewel-card .card-tools .card-colours{position:absolute;inset:100% 0 auto;justify-content:center;height:43px;gap:2px}
+.jewel-card .card-tools .card-colours button{width:clamp(34px,9.4vw,44px);height:42px}
+.jewel-card:has(.card-tools) .piece-card__info{padding-top:44px}
+.jewel-card .card-tools .card-open{width:44px;height:44px;margin:0 2px 3px 0}
+.jewel-card .piece-card__image,.hg-picks .piece-card__image,.gallery__stage,.gallery-thumb,
+.make-stage,.make-stage>img,.starter-pieces img,.quick-photo,.gallery__slide,.photo-dialog__viewport,.studio-matches img,
+.quick-info :is(img,.quick-photo),.piece-card__image,.piece-studio .design-finish img{background:#fff}
+.jewel-card .piece-card__image,.gallery__stage,.quick-photo,.make-stage{position:relative;isolation:isolate}
+.jewel-card .piece-card__image:not(:has(.on-model))::after,
+.gallery__slide:not(:has(.on-model))::after,.quick-photo:not(:has(.on-model))::after{
+  content:'';display:block;position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #79460b0c;
+  background:radial-gradient(ellipse at 50% 52%,transparent 45%,#c28e4c10 82%,#c28e4c21)
+}
+.gallery__slide{position:relative}
+.gallery__choices .gallery-thumb[aria-pressed=true],.gallery__choices .gallery-thumb[aria-current=true]{border-color:var(--wine)}
+@media(min-width:921px){
+  .product-view .gallery__choices{gap:14px;margin-top:16px}
+  .product-view .gallery-thumb{width:clamp(88px,8.8vw,132px);border-radius:4px}
+  .jewel-card .card-tools .card-colours{height:52px}
+  .jewel-card:has(.card-tools) .piece-card__info{padding-top:52px}
+}
+@media(min-width:700px){
+  .table-edit img[src*="glow-mobile"]{object-position:50% 68%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:clamp(165px,56svh,260px)}
+  .campaign-arrows button{border-radius:50%;border:1px solid rgb(255 255 255 / .6)}
+}
+.piece-card__amount .card-basis{font-size:clamp(.75rem,1vw,.84rem)}
+.piece-card .piece-card__info h3{line-height:1.22}
+.quick-shop .piece-delivery,.piece-delivery{color:var(--muted);line-height:1.5;font-size:.855rem;margin:16px 0 10px}
+.gift-budget{font-size:.88rem;color:var(--claret);line-height:1.45;background:#f9edda;padding:10px 14px;border-radius:4px;margin:12px 0}
+.gift-budget:empty{display:none}
+.request-drafts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-block:14px}
+.request-drafts a{display:inline-flex;align-items:center;min-height:44px}
+.compare-both{margin:20px auto;width:100%}
+.budget-option{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.budget-option strong{font-size:1.1rem;line-height:1.3}
+.grade-guide{margin-block:12px}
+.grade-guide summary{font:550 .91rem/1.45 var(--sans)}
+.grade-guide p{font-size:.91rem;line-height:1.55;color:var(--muted);margin:.75em 0}
+.grade-guide strong{color:var(--ink);font-weight:580}
+
+/* Short portrait phones have four tappable position indicators on the photograph.
+   The original labelled buttons still support touch, swipes and keyboard selection. */
+@media(max-width:760px) and (max-height:819px) and (orientation:portrait) {
+  .product-layout>.gallery{position:relative;inset:auto}
+  .product-view .gallery__choices{
+    position:absolute;z-index:2;left:51%;bottom:0;transform:translateX(-50%);display:flex;
+    gap:1px;margin:0;padding:0;max-width:calc(100% - 194px);justify-content:center
+  }
+  .product-view .gallery__choices .gallery-thumb{
+    width:32px;height:40px;flex:0 1 32px;min-width:24px;border:0;background:none;
+    display:grid;place-items:center;padding:0;box-shadow:none
+  }
+  .gallery__choices .gallery-thumb img{display:none}
+  .gallery-thumb::before{content:'';border-radius:2px;background:#82624c88;box-shadow:0 0 0 1px #fffa;width:77%;height:3px}
+  .gallery-thumb[aria-pressed=true]::before{background:var(--claret-dark)}
+  .gallery__choices .gallery-thumb[aria-pressed=true]:not(:focus-visible){outline:none}
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:clamp(176px,min(100svh - 431px,38svh),316px)}
+  .product-layout>.gallery{margin-bottom:8px}
+  .product-view .piece-studio .customise-pair button{min-height:62px;padding-block:5px}
+  .product-view .piece-studio .customise-pair .tool-art{flex-basis:52px}
+}
+@media(max-width:760px) and (max-height:610px) and (orientation:portrait){
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:clamp(148px,min(100svh - 395px,36svh),223px)}
+}
+@media(max-width:760px) and (min-height:721px) and (max-height:819px) and (orientation:portrait){
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:min(100svh - 471px,39svh)}
+}
+@container (width < 22rem) {
+  .purity-picker[data-long-prices] > div { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:760px) and (min-height:820px) and (orientation:portrait){
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:clamp(273px,min(100svh - 547px,37.5svh),440px)}
+}
+
+.hg-picks{padding-bottom:clamp(28px,4.7vw,72px)}
+.hg-atelier h2{text-wrap:balance;line-height:1.04;max-width:15ch}
+.studio-piece p{overflow-wrap:anywhere}
+.glow-transition-photo{
+  position:fixed;max-width:none;pointer-events:none;border-radius:6px;z-index:19;background:white;
+  transform-origin:center;will-change:transform,opacity
+}
+.member-card{
+  background:linear-gradient(95deg,#2a1307dc 0%,#3019098c 47%,transparent 78%),var(--reward-photo) center / cover no-repeat;
+  background-color:var(--claret-dark)
+}
+.member-card .bloom-coins{display:none}
+.member-card>div:first-of-type{width:66%}
+.member-card h2{color:var(--light)}
+.member-card .text-link{color:var(--cream)}
+.member-card p{text-shadow:0 1px 4px #361906}
+.member-card>div:last-child{width:100%}
+.member-card .button{font-size:.9rem}
+@media(max-width:670px){
+  .goldback-card::after{background:linear-gradient(90deg,#2d1108ad 0%,transparent 68%),var(--reward-photo) 15% top / cover no-repeat}
+  .goldback-card .button{padding-inline:15px;font-size:.86rem;gap:8px}
+  .member-card{background-position:26% center}
+}
+@media(max-width:374px){
+  .goldback-card::after{background-position:20% top}
+  .wallet-head h1{font-size:clamp(1.85rem,8.8vw,2.15rem)}
+  .goldback-card .button{font-size:.815rem;padding-inline:13px}
+  .member-card>div:first-of-type{width:auto}
+}
+.gift-budget.is-over{color:#782c12;background:#ffead8;font-weight:550}
+@media(max-width:760px) and (orientation:portrait){
+  .product-info>.gift-budget{padding:2px 5px;margin:0;font-size:.8125rem}
+  .product-view:has(.gift-budget) .gallery__slide img{max-height:max(145px,calc(100svh - var(--gift-space,570px)))}
+}
+@media(max-height:819px){.product-view{--gift-space:492px}}
+@media(max-height:720px){.product-view{--gift-space:451px}}
+@media(max-height:610px){.product-view{--gift-space:420px}}
+
+.studio-source--topic .studio-source-options:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.care-piece>div{min-width:0;overflow-wrap:anywhere}
+.care-steps img{object-position:center 61%}
+.local-profile .care-inscription{display:flex;align-items:center;gap:10px;font-weight:480;min-height:44px}
+.local-profile .care-inscription input{width:20px;min-height:20px;height:20px;margin:0;flex-shrink:0;accent-color:var(--claret)}
+.member-card{background-position:15% center}
+.member-card>div:first-of-type{width:auto}
+.member-card p{color:var(--light)}
+
+#boutique-menu{scroll-padding-top:calc(var(--header-size) + 6px)}
+#boutique-menu .menu-heading{position:sticky;top:0;z-index:4;background:var(--paper)}
+.studio-return{color:var(--wine);text-underline-offset:4px;text-decoration-thickness:1px}
+.studio-return svg{display:inline;vertical-align:-1px}
+.studio-return:hover{text-decoration:underline}
+
+/* On a phone held sideways keep the title beside the piece and the actions
+   outside its focus area. Allow the two columns to scroll as one. */
+@media (min-width:520px) and (max-width:760px) and (max-height:540px) and (orientation:landscape) {
+  .product-view{width:calc(100% - 28px)}
+  .product-layout{
+    grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+    grid-template-areas:"gallery lead" "gallery info";grid-template-rows:auto 1fr;
+    gap:7px 16px;align-items:start
+  }
+  .product-layout>.gallery{margin:0;position:sticky;inset:calc(var(--header-size) + 8px) auto auto}
+  .product-view .product-info .origin-options .option-row{grid-template-columns:1fr 1fr}
+  .product-info .origin-options .option-row button{min-width:0;padding-inline:9px}
+  .product-info .origin-options .option-row button span{font-size:.8rem}
+  .product-layout :is(.product-info,.product-lead){min-width:0}
+  .product-lead h1{font-size:clamp(1.25rem,3.75vw,1.68rem);line-height:1.06}
+  .product-lead .piece-composition{margin-top:6px;font-size:.8rem}
+  .product-info .origin-options .option-row button{padding-block:6px}
+  .product-info .quote-strip,.product-info .quote-strip .link-button{min-height:38px}
+  .product-info .metal-options .option-row button{flex-direction:column;gap:3px}
+  .product-view .piece-studio .customise-pair .tool-art{flex-basis:46px}
+  .product-view .gallery__choices{gap:6px;margin-top:5px}
+  .product-view .gallery-thumb{width:clamp(38px,7vw,52px)}
+  :root:not([data-purchase-position=inline]) .gallery__slide img{height:clamp(143px,100svh - 184px,256px)}
+  :root:not([data-purchase-position=inline]) .action-slot .product-actions,
+  .action-slot.past .product-actions{padding-block:7px max(8px,env(safe-area-inset-bottom,0px))}
+  .product-info .product-actions .button{min-height:46px}
+  .gallery__stage :is(.piece-share,.save-piece,.mobile-table-return){width:40px;height:40px;top:5px}
+  .gallery__stage .mobile-table-return{left:5px}
+  .gallery__stage .save-piece{right:5px}
+  .gallery__stage .piece-share{right:46px}
+  .gallery__stage :is(.piece-try,.gallery__enlarge){bottom:4px}
+}
+
+/* Paired entrances to the two jewellery studios. */
+.studio-other.bouquet{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 24px;align-items:center;gap:14px;
+  width:min(100% - 2 * var(--edge),880px);margin:clamp(28px,5vw,66px) auto;
+  padding:22px clamp(12px,3vw,32px);text-decoration:none;border-block:1px solid #e3ccaa;
+  background:linear-gradient(116deg,#f9e8cf,#fff5e5 69%,#f5e3c9);color:var(--wine)
+}
+.studio-other>div{font:400 clamp(1.4rem,3vw,1.95rem)/1.2 var(--display);letter-spacing:-.025em}
+.studio-other small{display:block;margin-top:4px;font:420 .92rem/1.42 var(--sans);letter-spacing:0;color:#6e5141}
+.studio-other>span{display:grid;place-items:center;width:100%;aspect-ratio:1;border:1px solid #caab7b;border-radius:50%;color:#94611f}
+.studio-other>svg{justify-self:end;transition:transform .18s ease}
+.studio-other:hover>svg{transform:translateX(3px)}
+.gift-timing{display:flex;align-items:flex-start;gap:9px;padding:12px 15px;margin:0 0 20px;background:#f9eddb;border-radius:3px;color:#583825;font:.89rem/1.5 var(--sans)}
+.gift-timing svg{margin-top:1px;flex:none}
+.gift-timing a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.service-pair .service-feature:first-child .service-feature-photo img,.service-intro img[src*="glow-consult"]{object-position:50% 31%}
+@media(max-width:420px){.studio-other.bouquet{grid-template-columns:34px minmax(0,1fr) 20px;gap:10px}.studio-other small{font-size:.85rem}}
+
+/* The solitaire series with only an on-hand image uses a close look in the
+   grid. Opening a piece always shows the complete photograph for scale. */
+.jewel-card[data-ring-closeup] .piece-card__image{overflow:hidden}
+.jewel-card[data-ring-closeup] .piece-card__image img.on-model{scale:2.38;transform-origin:68% 100%}
+.photo-reference{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;pointer-events:none;background:rgb(44 25 13/.88);color:white;padding:7px 12px;border-radius:3px;text-align:center;font-size:.79rem;line-height:1.34;max-width:calc(100% - 32px);width:max-content}
+.gallery__stage .gallery__slide img[data-focus=ring]{object-position:50% 91%}
+.gallery__stage .gallery__slide img[data-focus=pendant]{object-position:50% 32%}
+.gallery__stage .gallery__slide img[data-focus=detail]{object-position:50% 70%}
+@media(max-width:940px){
+ .photo-reference{top:17px;left:calc(50% - 24px);bottom:auto;max-width:calc(100% - 190px);font-size:.745rem;padding:5px 7px}
+ .photo-reference span{display:none}
+}
+@media(min-width:520px) and (max-width:640px) and (max-height:540px) and (orientation:landscape){
+ .photo-reference{max-width:calc(100% - 137px);font-size:.68rem;padding:4px;top:7px}
+}
+
+.card-reference{display:block;color:var(--subtle,var(--muted));font-size:.77rem;line-height:1.32;margin:3px 0}
+.quick-photo small{position:absolute;bottom:4px;left:5%;width:90%;text-align:center;color:var(--ink);padding:6px 8px;border-radius:3px;background:var(--paper);font-size:.8rem}
+@media(min-width:520px) and (max-width:760px) and (max-height:349px) and (orientation:landscape){
+ .product-layout{row-gap:3px}
+ .product-view .product-info .origin-options .option-row button{padding-block:4px}
+ .product-info .quote-strip,.product-info .quote-strip .link-button{min-height:34px}
+ .product-view .piece-studio .customise-pair button{min-height:54px;padding-block:3px}
+ .product-view .piece-studio .customise-pair .tool-art{flex-basis:40px}
+}

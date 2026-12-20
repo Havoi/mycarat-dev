@@ -1,3 +1,4 @@
+import {rememberPhoto, revealPhoto, stopPhotoMotion} from './photo-motion.js'
 import {mountRequests} from './requests.js'
 import {mountAtelier,invitations} from './atelier.js'
 import {mountWallet} from './wallet.js'
@@ -12,26 +13,50 @@ import {mountStudio} from './studios.js'
 import {bagCount, bagEstimate, mountCommerce, watchBag, rewardsBalance} from './commerce.js'
 import {mountGifts, mountSearch} from './discovery.js'
 import {mountPiece, mountShortlist, mountTable, bindPieceCards, syncHearts} from './shop.js'
-import {icon, pieceCard, breadcrumbs, discoveryEdits, escapeHTML, href, indexCollections, materialChoices, money, mountDiscovery, pieceTypes} from './view.js'
+import {icon, pieceCard, breadcrumbs, discoveryEdits, featuredPieces, findDiscoveryEdit, escapeHTML, href, indexCollections, materialChoices, money, mountDiscovery, pieceTypes} from './view.js'
 
 function shelfHeading(id, title, path, linkLabel = 'View all') {
   return `<div class="shelf-heading"><h2 id="${id}">${title}</h2><a href="${path}">${linkLabel} ${icon('arrow',19)}</a></div>`
 }
 
-function homeMerchandise(products, media) {
-  const picks = ['celestial-halo-solitaire-ring', 'baguette-halo-cluster-stud-earrings', 'art-deco-emerald-solitaire-pendant', 'bezel-circle-tennis-bracelet']
-  const pieces = picks.map(id => products.find(p => p.id === id)).filter(Boolean)
-  return `<section class="piece-shelf shell" aria-labelledby="picks-title">
-    ${shelfHeading('picks-title', escapeHTML(liquid.querySelector('[data-bloom-home]').dataset.picks || 'Picked for you'), '#/shop', 'Explore the shop')}
-    <div class="piece-grid">${pieces.map(p => pieceCard(p, href('#/piece/' + p.id, {from:'#/'}))).join('')}</div>
+function homeMerchandise(products, settings) {
+  const edit = findDiscoveryEdit('golden-hour')
+  const picks = featuredPieces(products.filter(p => edit.pieces.includes(p.id)), edit).slice(0,4)
+  return `<section class="piece-shelf shell hg-picks" aria-labelledby="picks-title">
+    ${shelfHeading('picks-title', escapeHTML(settings.picks || 'The Golden Hour edit'), '#/table/all?edit=golden-hour', 'View all ' + edit.pieces.length)}
+    <div class="piece-grid">${picks.map(p => pieceCard(p, href('#/piece/' + p.id, {from:'#/'}))).join('')}</div>
+    <a class="hg-finder" href="#/finder">${icon('jewel',22)}<span>Find your style</span><small>Take the four-question quiz</small>${icon('right',18)}</a>
   </section>`
 }
 
-function homeServices(media) {
-  return `<section class="atelier-links shell" aria-label="Personal services">
-    <a href="#/consult"><img loading="lazy" src="${escapeHTML(media.consult)}" alt=""><span>Consult a jeweller ${icon('arrow',26)}</span></a>
-    <a href="#/gifts"><img loading="lazy" src="${escapeHTML(media.gift)}" alt=""><span>Find a gift ${icon('arrow',26)}</span></a>
+function giftInvitation(settings) {
+  return `<section class="hg-keepsake" aria-label="Gift finder">
+    <img src="${escapeHTML(media.giving)}" alt="A diamond pendant draped over a ribbon-wrapped gift" loading="lazy">
+    <div><p>Gifts &amp; occasions</p><h2>A little forever</h2>
+      <a href="${escapeHTML(settings.gifts || '#/gifts')}">Find a gift</a>
+    </div>
   </section>`
+}
+
+function homeServices(media, settings){
+  return `<section class="hg-atelier shell" aria-labelledby="atelier-heading">
+    <div class="atelier-image"><img loading="lazy" src="${escapeHTML(media.consult)}" alt="A My Carat jeweller examining a ring"></div>
+    <div><p>Personal service</p><h2 id="atelier-heading">Meet your jeweller in Indore</h2>
+    ${[
+      ['consult','Consult a jeweller','Ask about a piece, a stone or a budget.','chat'],
+      ['services/exchange','Exchange old gold','Estimate the value of a piece you own.','exchange'],
+      ['services/goldback',settings.walletTitle || 'GoldBack rewards','See how to earn and use your rewards.','wallet'],
+      ['services/appointment','Book a visit','Visit the boutique or arrange a video call.','calendar'],
+    ].map(([path,title,copy,glyph])=>`<a href="#/${path}">${icon(glyph,22)}<span>${escapeHTML(title)}<small>${copy}</small></span>${icon('right',18)}</a>`).join('')}
+    </div>
+  </section>
+  <nav class="hg-trust" aria-label="The My Carat promise">
+    <a href="#/services/guide?topic=gold">${icon('shield')}BIS hallmark</a>
+    <a href="#/services/guide?topic=igi">${icon('jewel')}Diamond reports</a>
+    <a href="#/care?topic=delivery">${icon('box')}Insured shipping</a>
+    <a href="#/care?topic=returns">${icon('exchange')}Returns &amp; care</a>
+  </nav>
+  <p class="hg-signature">Shine forever <svg viewBox="0 0 32 36" width="27" height="31" aria-hidden="true"><path d="M10 34C29 12 32 6 28 3 24 0 18 9 14 18 13 3 2 2 3 10c1 8 6 14 12 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></p>`
 }
 
 function initCampaign(container, motion) {
@@ -92,7 +117,7 @@ function initCampaign(container, motion) {
       if (motion.matches) target.animate([{transform:'translateY(10px)', opacity:.65}, {transform:'none', opacity:1}], {duration:360, easing:'ease-out'})
     }
   })
-  container.querySelectorAll('.piece-shelf, .atelier-links, .hg-atelier, .hg-keepsake').forEach(section => observer.observe(section))
+  container.querySelectorAll('.piece-shelf, .make-pair, .hg-atelier, .hg-keepsake').forEach(section => observer.observe(section))
   return () => observer.disconnect()
 }
 
@@ -291,9 +316,9 @@ function mountEntrance() {
   entranceCleanup?.()
   const saved = inspirations.findIndex(item => item.id === history.state?.inspiration)
   let selected = Math.max(0, saved)
+  const settings = feed.closest('[data-bloom-home]').dataset
   feed.innerHTML = `
-    ${homeMerchandise(products, media)}
-    ${invitations()}
+    ${homeMerchandise(products, settings)}
     <section class="design-desk" aria-labelledby="desk-title">
       <div class="design-desk__inner shell">
         <div class="design-desk__head">
@@ -316,7 +341,9 @@ function mountEntrance() {
         </div>
       </div>
     </section>
-    ${homeServices(media)}`
+    ${invitations()}
+    ${giftInvitation(settings)}
+    ${homeServices(media, settings)}`
   const disconnectCampaign = initCampaign(content, motion)
   const viewport = content.querySelector('#desk-photo')
   const choices = [...content.querySelectorAll('[data-inspiration]')]
@@ -324,7 +351,7 @@ function mountEntrance() {
   const link = content.querySelector('#desk-start')
   const switcher = content.querySelector('.design-desk__switch')
   let scrollingTo = null
-  let captionMotion
+  let captionMotion, actionMotion
 
   function show(index) {
     const item = inspirations[index]
@@ -336,7 +363,12 @@ function mountEntrance() {
     link.href = href('#/custom', {inspiration: item.id})
     link.firstElementChild.textContent = item.action
     captionMotion?.cancel()
-    if (motion.matches) captionMotion = note.animate([{opacity:.68, transform:'translateY(4px)'},{opacity:1, transform:'translateY(0)'}], {duration:140,easing:'ease-out'})
+    actionMotion?.cancel()
+    if (motion.matches) {
+      const frames = [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}]
+      captionMotion = note.animate(frames,{duration:260,delay:145,easing:'ease-out',fill:'backwards'})
+      actionMotion = link.animate(frames,{duration:240,delay:190,easing:'ease-out',fill:'backwards'})
+    }
     history.replaceState({...history.state, inspiration: item.id}, '')
   }
 
@@ -376,6 +408,7 @@ function mountEntrance() {
     resize.disconnect()
     reveals.disconnect()
     captionMotion?.cancel()
+    actionMotion?.cancel()
   }
 }
 
@@ -455,7 +488,7 @@ function render(shouldFocus = true, animateRoute = false) {
       break
     case 'consult':
     case 'custom':
-      cleanup = mountStudio(content, {route: activeRoute, products, media, money, catalogueDate, navigate})
+      cleanup = mountStudio(content, {route: activeRoute, products, media, money, catalogueDate, navigate, notify})
       break
     default:
       content.innerHTML = `<div class="shell empty-page"><h1>Page not found</h1><a class="button" href="#/">Back to home</a></div>`
@@ -521,8 +554,19 @@ header.innerHTML = `
           <div><a class="panel-head" href="#/customise-price">Customise price ${icon('arrow',16)}</a><a href="#/customise-design">Customise design</a><a href="#/custom?inspiration=sketch">Bespoke request</a><a href="#/quotes">Saved quotes</a></div>
           <a href="#/customise-design" class="nav-feature"><img src="${media.engraving}" alt="" loading="lazy">Add an engraving ${icon('arrow',18)}</a>
         </div></details>
+      <details class="header-services">
+        <summary>Services ${icon('down',14)}</summary>
+        <div class="nav-panel maker-nav">
+          <div><a href="#/services" class="panel-head">Boutique services ${icon('arrow',18)}</a>
+            <a href="#/services/exchange">Exchange gold</a><a href="#/services/goldback">GoldBack rewards</a>
+            <a href="#/services/appointment">Book an appointment</a><a href="#/consult">Consult a jeweller</a>
+            <a href="#/services/guide">Size guide</a><a href="#/care">Customer care</a>
+          </div>
+          <a href="#/services/exchange" class="nav-feature"><img loading="lazy" src="${media.serviceExchange}" alt="">Estimate my gold ${icon('arrow',18)}</a>
+        </div>
+      </details>
     </nav>
-    <a class="wordmark" href="#/" aria-label="My Carat home">${brand}</a>
+    <a class="wordmark" href="#/" aria-label="${escapeHTML(brandName)} home">${brand}</a>
     <nav class="header-tools" aria-label="Shopping tools">
       <a class="header-consult" href="#/consult">${icon('chat',19)}Consult a jeweller</a>
       <a class="utility-link desktop-search" href="#/search" aria-label="Search">${icon('search')}</a>
@@ -533,18 +577,26 @@ header.innerHTML = `
     </nav>
   </div>
   <dialog id="boutique-menu" aria-labelledby="menu-title">
-    <div class="menu-heading"><h2 id="menu-title">My Carat</h2><button type="button" class="menu-close" aria-label="Close menu">${icon('close')}</button></div>
+    <div class="menu-heading"><h2 id="menu-title">${escapeHTML(brandName)}</h2><button type="button" class="menu-close" aria-label="Close menu">${icon('close')}</button></div>
     <nav class="menu-links" aria-label="Shop and services">
       <a href="#/shop">Shop jewellery ${icon('arrow')}</a>
+      <div class="menu-featured">
+        <a href="#/customise-price">${icon('jewel',20)}Customise price</a>
+        <a href="#/customise-design">${icon('pen',20)}Customise design</a>
+      </div>
       <div class="menu-types">${categories}<a href="#/table/all?wearer=men">Men’s jewellery</a><a href="#/table/all?style=couple-band">Couple bands</a><a href="#/table/all">Shop all</a></div>
       <details class="menu-categories"><summary>Collections ${icon('plus',18)}</summary>${collectionLinks}</details>
-      <a href="#/wallet">GoldBack wallet ${icon('wallet',20)}</a>
-      <a href="#/customise-price">Customise price ${icon('jewel',20)}</a>
-      <a href="#/customise-design">Customise design ${icon('pen',20)}</a>
+      <div class="menu-services">
+        <a href="#/services">Boutique services ${icon('arrow',19)}</a>
+        <a href="#/wallet">${icon('wallet',20)}GoldBack wallet</a>
+        <a href="#/services/exchange">${icon('exchange',20)}Exchange gold</a>
+        <a href="#/consult">${icon('chat',20)}Consult a jeweller</a>
+        <a href="#/services/appointment">${icon('calendar',20)}Appointment</a>
+      </div>
       <a href="#/finder">Find your style ${icon('model',20)}</a>
       <a href="#/gifts">Gift finder ${icon('shine',18)}</a>
-      <a href="#/consult">Consult a jeweller ${icon('chat')}</a><a href="#/custom">Make your own ${icon('pen')}</a>
-      <div class="menu-care"><a href="#/account">Your account</a><a href="#/services/exchange">Exchange gold</a><a href="#/services/goldback">GoldBack rewards</a><a href="#/quotes">Saved quotes</a><a href="#/services">Boutique services</a><a href="#/services/appointment">Book an appointment</a><a href="#/orders">Orders and quotes</a><a href="#/requests">Service requests</a><a href="#/care">Customer care</a></div>
+      <a href="#/custom">Make your own ${icon('pen')}</a>
+      <div class="menu-care"><a href="#/account">Your account</a><a href="#/services/goldback">GoldBack rewards</a><a href="#/quotes">Saved quotes</a><a href="#/orders">Orders and quotes</a><a href="#/requests">Service requests</a><a href="#/care">Customer care</a></div>
     </nav>
   </dialog>`
 main.insertAdjacentHTML('afterend', `<nav class="tab-bar" aria-label="Quick access">
@@ -594,16 +646,41 @@ mobileNavigation.addEventListener('change', () => {
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href^="#/"]')
   if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (activeRoute?.page === 'piece' && link.hash === '#/consult') {
+      const consultation = view.querySelector('[data-product-action="consult"]')
+      if (consultation && consultation !== link) {
+        link.href = consultation.hash
+        setTimeout(()=>{link.href='#/consult'},0)
+      }
+    }
+    if (activeRoute?.page === 'piece' && link.hash === '#/wallet') {
+      const selection = view.querySelector('[data-product-action="customise-design"], [data-product-action="services/exchange"]')
+      if (selection) {
+        const params = new URLSearchParams(selection.hash.split('?')[1])
+        const frame = view.querySelector('.gallery__frame')
+        if (frame) params.set('view', Number(frame.dataset.photoIndex)+1)
+        link.href = href('#/wallet',Object.fromEntries(params))
+        // Let the normal hash navigation save the current product and scroll position.
+        setTimeout(()=>{link.href='#/wallet'},0)
+      }
+    }
     if (link.hash === location.hash && link.closest('.tab-bar, .site-header')) {
       event.preventDefault()
       window.scrollTo({top:0, behavior:motion.matches ? 'smooth' : 'instant'})
       return
     }
-    if (link.matches('.mobile-table-return, .product-trail a, .cancel-edit') && history.state?.fromList === link.hash) {
+    // Return to the same entry, including the collection's scroll and focus.
+    // A new edition of the piece from a consultation opens as a fresh selection.
+    const prior = history.state?.fromPiece
+    const returnToPiece = prior && (
+      (link.matches('.return-selection, .studio-return') && link.hash === prior) ||
+      (activeRoute?.page === 'wallet' && link.hash.startsWith('#/piece/') && link.hash.split('?')[0] === prior.split('?')[0]))
+    if (returnToPiece || (link.matches('.mobile-table-return, .product-trail a, .cancel-edit') && history.state?.fromList === link.hash)) {
       event.preventDefault()
       history.back()
       return
     }
+    rememberPhoto(link)
     tappedSource = location.hash
     tappedDestination = link.hash
     if (['wallet','atelier','entrance','table','search','gifts','hall','edit','material','shortlist','bag','account','finder','piece','services','journal','care'].includes(activeRoute?.page)) {
@@ -622,7 +699,7 @@ document.addEventListener('click', (event) => {
 
 footer.innerHTML = `
   <div class="shell site-footer__inner">
-    <div class="footer-brand"><a class="footer-mark" href="#/" aria-label="My Carat home">${brand}</a><p>Fine jewellery &amp; custom design</p></div>
+    <div class="footer-brand"><a class="footer-mark" href="#/" aria-label="${escapeHTML(brandName)} home">${brand}</a><p>Fine jewellery &amp; custom design</p></div>
     <nav aria-label="Explore">
       <a href="#/table/all">All jewellery</a><a href="#/shop?by=occasion">Shop by occasion</a><a href="#/gifts">Gifts</a><a href="#/finder">Style quiz</a><a href="#/journal">Jewellery guides</a>
     </nav>
@@ -672,15 +749,20 @@ bindPieceCards(main, {products, notify, updateSavedCount, catalogueDate})
 watchShortlist(updateSavedCount)
 watchBag(updateBagCount)
 window.addEventListener('hashchange', () => {
+  stopPhotoMotion()
   const destination = location.hash
   if (destination && !destination.startsWith('#/')) return
   const tapped = tappedDestination === destination
   if (tapped && destination.startsWith('#/piece/') && !tappedSource.startsWith('#/piece/')) {
     history.replaceState({...history.state, fromList:tappedSource}, '')
   }
+  if (tapped && tappedSource.startsWith('#/piece/') && /^#\/(?:wallet|consult|services\/(?:goldback|exchange))(?:\?|$)/.test(destination)) {
+    history.replaceState({...history.state, fromPiece:tappedSource}, '')
+  }
   tappedDestination = undefined
   tappedSource = undefined
   render(true, tapped && motion.matches && activeRoute?.page !== readRoute().page)
+  if (tapped && activeRoute?.page === 'piece') revealPhoto(content)
 })
 document.addEventListener('shopify:section:load', event => {
   if (event.target.querySelector('[data-bloom-home], [data-entry]')) render(false)

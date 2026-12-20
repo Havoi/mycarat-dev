@@ -20,7 +20,7 @@
 .commerce-line { display: grid; grid-template-columns: clamp(78px, 17vw, 118px) minmax(0, 1fr); gap: clamp(13px, 2.3vw, 28px); padding-block: 20px; border-top: 1px solid var(--line); }
 .commerce-line:last-child, .commerce-orders li:last-child { border-bottom: 1px solid var(--line); }
 .commerce-line__photo { display: block; align-self: start; background: var(--surface); overflow: hidden; }
-.commerce-line__photo img { width: 100%; aspect-ratio: .9; object-fit: contain; mix-blend-mode: multiply; }
+.commerce-line__photo img { width: 100%; aspect-ratio: .9; object-fit: contain; mix-blend-mode:normal; }
 .commerce-line__placeholder { display: grid; place-items: center; aspect-ratio: 1; color: var(--claret); font: 500 1.55rem var(--display); }
 .commerce-line__name { display: inline-block; color: var(--ink); font: 550 clamp(1rem, 1.5vw, 1.16rem)/1.35 var(--sans); text-decoration: none; }
 .commerce-line__name:hover, .commerce-orders a:hover h2 { text-decoration: underline; text-underline-offset: .14em; }

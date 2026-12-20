@@ -6,7 +6,7 @@ process.chdir(root)
 
 const styles = [
   'styles', 'studios', 'commerce', 'services', 'experience', 'account',
-  'original-bloom', 'theme', 'atelier', 'rewards', 'purchase', 'bloom-detail', 'product-tools'
+  'theme', 'atelier', 'rewards', 'purchase', 'bloom-detail', 'product-tools', 'golden-hour', 'glow-detail'
 ]
 
 async function run() {

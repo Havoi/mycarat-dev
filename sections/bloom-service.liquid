@@ -1,4 +1,7 @@
 {%- case section.settings.journey -%}
+  {%- when 'requests' -%}
+    {%- assign heading = 'Service requests' -%}
+    {%- assign description = 'Review and continue your saved service requests.' -%}
   {%- when 'wallet' -%}
     {%- assign heading = 'GoldBack wallet' -%}
     {%- assign description = 'View your available GoldBack, earning history and redemptions.' -%}
@@ -67,7 +70,7 @@
 </article>
 {% schema %}
 {
-  "name": "Bloom experience",
+  "name": "Golden Hour experience",
   "settings": [
     {
       "type": "select",
@@ -75,6 +78,10 @@
       "label": "Experience",
       "default": "shop",
       "options": [
+        {
+          "label": "Service requests",
+          "value": "requests"
+        },
         {
           "label": "GoldBack wallet",
           "value": "wallet"

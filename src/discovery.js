@@ -1,9 +1,15 @@
-import {profile} from './preferences.js'
+import {profile, recentPieces, clearRecentPieces} from './preferences.js'
 import {quoteFor} from './pricing.js'
 import {icon, money, breadcrumbs, discoveryEdits, escapeHTML, href, materialChoices, pieceCard, pieceTypes} from './view.js'
 import {serviceRoutes} from './services.js'
-import {recentPieces, clearRecentPieces} from './preferences.js'
 
+const commonTerms = new Map(Object.entries({
+  solitaires:'solitaire', rings:'ring', pendants:'pendant', earrings:'earring', bracelets:'bracelet',
+  studs:'stud', diamonds:'diamond', coins:'coin', bars:'bar', gemstones:'gemstone', gifting:'gift',
+  jewelry:'jewellery', jeweler:'jeweller', hoops:'hoop', huggies:'huggie', bands:'band',
+  necklaces:'necklace', bangles:'bangle', chains:'chain', mangalsutras:'mangalsutra', sets:'set',
+  drops:'drop', danglers:'dangler', charms:'charm', pearls:'pearl', gifts:'gift', stacks:'stack'
+}))
 const startingPoints = ['Rings under ₹50,000', 'Solitaires', 'Gold coins', 'Exchange', 'GoldBack']
 const destinations = [
   {label:'Men’s jewellery',path:'#/table/all?wearer=men',terms:'men mens for him male jewellery gifts rings'},
@@ -15,35 +21,61 @@ const destinations = [
   {label:'Choose a piece to engrave',path:'#/table/all',terms:'engraving engrave personalise personalize personalisation letters initials name date customisation customization'},
   {label:'Virtual try-on',path:'#/table/all?worn=yes',terms:'try on virtual camera photo fit'},
   {label:'Orders and delivery',path:'#/account?section=orders',terms:'account delivery orders shipping shipment tracking order status purchase certificates'},
-  {label:'Design requests',path:'#/account?section=designs',terms:'designs custom bespoke tracker commissions draft design request'},
-  {label:'Account and preferences',path:'#/account',terms:'my account login sign in profile sizes address preferences orders'},
+  {label:'Delivery and returns',path:'#/care?topic=delivery',terms:'delivery date pincode shipping days'},
+  {label:'Shortlist',path:'#/shortlist',terms:'your saved pieces favourites favorites wishlist wish list short list compare jewellery'},
+  {label:'Saved briefs',path:'#/account?section=designs',terms:'brief designs custom bespoke tracker commissions drafts design requests'},
+  {label:'Service requests',path:'#/requests',terms:'my service request track consultations valuations appointments'},
+  {label:'Orders and quotes',path:'#/orders',terms:'my order requests history'},
+  {label:'Shopping bag',path:'#/bag',terms:'your bag cart basket'},
+  {label:'Customise price',path:'#/customise-price',terms:'customize price studio budget gold purity diamond grade'},
+  {label:'Customise design',path:'#/customise-design',terms:'customize design studio engraving shape size'},
+  {label:'Account and preferences',path:'#/account',terms:'your my account login sign in profile sizes address preferences orders'},
+  {label:'Jewellery guides',path:'#/journal',terms:'journal learn about jewellery'},
   {label:'Diamond buying guide',path:'#/journal?read=diamonds',terms:'guides diamond buying lab natural cut colour clarity carat 4cs grades'},
   {label:'Jewellery care',path:'#/journal?read=care',terms:'clean store care maintain jewellery'},
-  {label:'Visit the boutique',path:'#/services/appointment',terms:'Indore store location boutique address visit'},
-  {label:'GoldBack wallet',path:'#/wallet',terms:'gold back rewards loyalty wallet points'},
-
-  {label:'Gift finder', path:'#/gifts', terms:'gifts gifting birthday gifts anniversary find gift'},
-  ...serviceRoutes.map(item => ({label:item.title, path:item.path, terms:item.title + ' ' + item.terms})),
+  {label:'Book an appointment',path:'#/services/appointment',terms:'appointments booking visit the boutique Indore store location address'},
+  {label:'Exchange gold',path:'#/services/exchange',terms:'estimate my gold value'},
+  {label:'Size guide',path:'#/services/guide',terms:'ring size chart bracelet sizing'},
+  {label:'GoldBack wallet',path:'#/wallet',terms:'gold back rewards loyalty points balance redeem'},
+  {label:'Gift finder', path:'#/gifts', terms:'gifts gifting birthday anniversary find a gift ideas'},
+  ...serviceRoutes.map(item => ({label:item.title, path:item.path, terms:item.terms})),
   ...[['necklaces','necklace'],['bangles','bangle'],['chains','chain'],['mangalsutras','mangalsutra']].map(([type,label]) => ({
     label:'Design a ' + label, path:'#/custom?type=' + type, terms:type + ' ' + label + ' custom design bespoke',
   })),
   ...materialChoices.map(item => ({label: item.title, path: '#/shop/material/' + item.id, terms: item.title + (item.bullion ? ' bullion' : '')})),
   ...discoveryEdits.map(item => ({label: item.title, path: '#/shop/edit/' + item.id, terms: item.title})),
-  {label: 'Make your own', path: '#/custom', terms: 'custom design bespoke commission sketch keepsake heirloom make your own'},
+  {label: 'Make your own', path: '#/custom', terms: 'custom design bespoke commission sketch keepsake heirloom design your own'},
   {label: 'Consult a jeweller', path: '#/consult', terms: 'consult appointment jeweller advice'},
   {label: 'Customer care', path: '#/care', terms: 'customer care sizing help returns shipping contact'},
-]
+].map(item => ({...item, title: words(item.label).join(' '), index:words(item.label + ' ' + item.terms)}))
 
 function words(input) {
   return input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/\b(men|women|children)[’']?s\b/g, '$1')
+    .replace(/\bgold[\s-]+back\b/g, 'goldback')
     .replace(/\bear[\s-]+rings?\b/g, 'earring')
+    .replace(/\b(rose|white|yellow)gold\b/g, '$1 gold')
+    .replace(/\blabgrown\b/g, 'lab grown')
+    .replace(/\bmangal[\s-]+sutr(as?)\b/g, 'mangalsutr$1')
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-    .map(word => ({solitaires:'solitaire',rings:'ring',pendants:'pendant',earrings:'earring',bracelets:'bracelet',studs:'stud',diamonds:'diamond',coins:'coin',bars:'bar',gemstones:'gemstone',gifting:'gift'}[word] ?? word))
+    .map(word => commonTerms.get(word) ?? word)
 }
 
 function matches(tokens, index) {
   return tokens.every(token => index.some(word => word.startsWith(token)))
+}
+
+function matchingPages(tokens, filtered) {
+  const phrase = tokens.join(' ')
+  const exact = destinations.find(item => item.title === phrase)
+  // A jewellery filter should not hide a service requested by its full name.
+  if (exact && (filtered || !exact.path.startsWith('#/shop/'))) return [exact]
+  if (filtered) return []
+  const pages = new Map(exact ? [[exact.path, exact]] : [])
+  for (const item of destinations) {
+    if (!pages.has(item.path) && matches(tokens, item.index)) pages.set(item.path, item)
+  }
+  return [...pages.values()]
 }
 
 // Apply only an explicit price constraint. Numbers in a piece reference or
@@ -118,7 +150,7 @@ export function mountSearch(container, {route, products}) {
     const {tokens, accepts, label} = parseSearch(query)
     const {type, budget, occasion} = Object.fromEntries(Object.entries(filters).map(([key, select]) => [key,select.value]))
     const filtered = Boolean(type || budget || occasion)
-    const pages = query && tokens.length && !filtered && !label ? [...new Map(destinations.filter(item => matches(tokens, words(item.terms))).map(item=>[item.path,item])).values()] : []
+    const pages = tokens.length && !label ? matchingPages(tokens, filtered) : []
     const origin=tokens.includes('lab')?'lab':tokens.includes('natural')?'natural':profile().origin||'lab'
     const priceFor=product=>quoteFor(product,{origin}).total
     const range = {under25:[0,25000], '25to100':[25000,100000], '100to500':[100000,500000], over500:[500000,Infinity]}[budget] || [0,Infinity]
@@ -135,7 +167,7 @@ export function mountSearch(container, {route, products}) {
     const pieceCount = pieces.length + (pieces.length === 1 ? ' piece' : ' pieces')
     const pathCount = pages.length + (pages.length === 1 ? ' collection or service' : ' collections and services')
     container.querySelector('#match-count').textContent = (pages.length ? pieceCount + ' · ' + pathCount : pieceCount) + (pieces.length > limit ? ' · Showing ' + limit : '')
-    container.querySelector('#search-links').innerHTML = pages.length ? `<nav aria-label="Matching collections and services">${pages.map(item => `<a href="${item.path}">${item.label}</a>`).join('')}</nav>` : ''
+    container.querySelector('#search-links').innerHTML = pages.length ? `<nav aria-label="Matching collections and services">${pages.map(item => `<a href="${escapeHTML(item.path)}">${escapeHTML(item.label)}</a>`).join('')}</nav>` : ''
     const metal = ['rose', 'white', 'yellow'].find(finish => tokens.includes(finish))
     more.hidden = pieces.length <= limit
     resultList.innerHTML = pieces.slice(0,limit).map(({product}) => pieceCard(product, href('#/piece/' + product.id, {from, metal, origin:product.material === 'gold' ? '' : origin}), product.finishes.find(f => f.id === metal)?.images[0],false,{origin})).join('')
@@ -154,6 +186,8 @@ export function mountSearch(container, {route, products}) {
   container.querySelector('form').addEventListener('submit', event => {
     event.preventDefault()
     renderResults()
+    const service = container.querySelector('#search-links a:only-child')
+    if (service && !resultList.childElementCount) return service.focus()
     heading.tabIndex = -1
     heading.focus()
   })
@@ -172,6 +206,23 @@ const tastes = [
 ]
 const caps = [50000, 100000, 200000, 500000]
 
+// Gift limits are whole rupees. The style quiz uses a separate set of named ranges.
+export function giftFields(params) {
+  const occasion = params.get('occasion')
+  const taste = params.get('taste')
+  const cap = params.get('cap')
+  const fields = {}
+  if (occasions.some(([key]) => key === occasion)) fields.occasion = occasion
+  if (tastes.some(([key]) => key === taste)) fields.taste = taste
+  if (/^[1-9]\d{0,7}$/.test(cap)) fields.cap = cap
+  return fields
+}
+
+export function giftSummary({occasion, taste, cap}) {
+  return [occasions.find(([key]) => key === occasion)?.[1], tastes.find(([key]) => key === taste)?.[1],
+    cap && 'Up to ' + money(cap)].filter(Boolean).join(' · ')
+}
+
 // Rank by the merchant's occasion and style tags. The budget is always a hard limit.
 // Alternate types within each score so one popular category cannot crowd out the rest.
 function giftSelection(products, {occasion, taste, cap}) {
@@ -182,7 +233,8 @@ function giftSelection(products, {occasion, taste, cap}) {
     2 * Number(tags.some(tag => piece.tags.includes(tag))) + Number(piece.tags.includes('occasion:gift'))
   const groups = new Map()
   for (const piece of products) {
-    if (piece.byRequest || (cap && price(piece) > Number(cap))) continue
+    const total = price(piece)
+    if (total === null || (cap && total > Number(cap))) continue
     const key = score(piece)
     if (!groups.has(key)) groups.set(key, new Map())
     const types = groups.get(key)
@@ -203,7 +255,8 @@ function giftSelection(products, {occasion, taste, cap}) {
 }
 
 export function mountGifts(container, {products, route, media, catalogueDate}) {
-  const initial = Object.fromEntries(route.params)
+  const initial = giftFields(route.params)
+  const limits = initial.cap && !caps.includes(Number(initial.cap)) ? [...caps, Number(initial.cap)].sort((a,b) => a-b) : caps
   const golden = document.documentElement.dataset.design==='golden-hour'
   function choices(name, question, options) {
     const index = Math.max(0, options.findIndex(([key]) => key === initial[name]))
@@ -220,28 +273,34 @@ export function mountGifts(container, {products, route, media, catalogueDate}) {
         <h1>Find a gift</h1>
         ${choices('occasion', 'What’s the occasion?', occasions)}
         ${choices('taste', 'What’s their style?', [['','Surprise me'], ...tastes])}
-        ${choices('cap', 'What’s your budget?', [['','Any'], ...caps.map(n => [String(n), 'Up to ' + money(n)])])}
+        ${choices('cap', 'What’s your budget?', [['','Any'], ...limits.map(n => [String(n), 'Up to ' + money(n)])])}
         <button type="submit" class="button">Show gift ideas ${icon('arrow',20)}</button>
       </form>
     </div>
     <section class="gift-results" aria-labelledby="gift-title">
       <div class="shelf-heading"><h2 id="gift-title" tabindex="-1">Gift ideas</h2><a href="#/table/all?edit=gifting">All gifts ${icon('arrow',19)}</a></div>
       <p class="gift-rationale" role="status"></p>
+      <div class="gift-timing">${icon("calendar",19)}<p>Allow 12–19 business days from payment. <a href="#/consult">Check your gift date</a></p></div>
       <div class="piece-grid"></div>
-      <p class="tray__note">Catalogue prices from ${catalogueDate}. A jeweller will confirm your quote.</p>
+      <p class="tray__note">Estimates from ${catalogueDate}. A jeweller will confirm your final price.</p>
     </section>
   </div>`
   const form = container.querySelector('form')
   const results = container.querySelector('.gift-results')
   function draw() {
-    const filters = Object.fromEntries(new FormData(form))
+    const filters = giftFields(new FormData(form))
     const from = href('#/gifts', filters)
     history.replaceState(history.state, '', from)
     const picks = giftSelection(products, filters)
-    results.querySelector('.gift-rationale').textContent = (filters.cap ? 'Up to ' + money(filters.cap) + '. ' : '') +
-      'Closest matches for the occasion' + (filters.taste ? ' and style' : '') + ' appear first.'
-    results.querySelector('.piece-grid').innerHTML = picks.map(product => pieceCard(product, href('#/piece/' + product.id,{from}))).join('')
-    results.querySelector('.shelf-heading a').href = href('#/table/all',{edit:'gifting', budget:filters.cap})
+    results.querySelector('.gift-rationale').textContent = picks.length
+      ? giftSummary(filters) + '. Closest matches first.'
+      : filters.cap ? 'No pieces within ' + money(filters.cap) + '. Try a higher budget or ask a jeweller.' : 'Ask a jeweller for gift ideas.'
+    results.querySelector('.piece-grid').innerHTML = picks.length
+      ? picks.map(product => pieceCard(product, href('#/piece/' + product.id, {from, ...filters}))).join('')
+      : `<a class="text-link" href="${escapeHTML(href('#/consult', filters))}">Ask a jeweller ${icon('arrow',18)}</a>`
+    results.querySelector('.gift-timing').hidden = !picks.length
+    results.querySelector('.gift-timing a').href = href('#/consult',{...filters,reason:'delivery'})
+    results.querySelector('.shelf-heading a').href = href('#/table/all',{edit:'gifting', budget:filters.cap, from})
   }
   form.addEventListener('change', draw)
   form.addEventListener('submit', event => {

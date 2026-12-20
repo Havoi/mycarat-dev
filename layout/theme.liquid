@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code | escape }}" data-design="bloom"
+<html lang="{{ request.locale.iso_code | escape }}" data-design="golden-hour"
       data-purchase-position="{{ settings.purchase_position | default: 'docked' | escape }}"
       data-assets="{{ 'bloom.js' | asset_url | split: 'bloom.js' | first | escape }}"
       data-home="{{ routes.root_url | escape }}" data-page-type="{{ request.page_type | escape }}"
@@ -7,17 +7,19 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#fffaf6">
+    <meta name="theme-color" content="#fffaf3">
     <link rel="canonical" href="{{ canonical_url | escape }}">
-    <link rel="icon" href="{{ 'my-carat-seal.webp' | asset_url }}" type="image/webp">
+    <link rel="icon" href="{{ 'golden-sun.webp' | asset_url }}" type="image/webp">
     <title>{{ page_title | escape }}{% unless page_title contains shop.name %} · {{ shop.name | escape }}{% endunless %}</title>
     {% if page_description != blank %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
     {{ content_for_header }}
     {{ 'bloom.css' | asset_url | stylesheet_tag }}
     {{ 'cormorant-garamond-latin.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'gilda-display-latin.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {{ 'bloom-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {% style %}
       :root {
+        --reward-photo: url('{{ 'glow-goldback.webp' | asset_url }}');
         --bloom-gems: url('{{ 'bloom-gems.webp' | asset_url }}');
         --bloom-customise: url('{{ 'bloom-customise.webp' | asset_url }}');
         --bloom-tools: url('{{ 'bloom-tools.webp' | asset_url }}');
@@ -31,6 +33,13 @@
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
     {%- assign brand = settings.brand_name | default: shop.name -%}
+    {% if request.page_type == 'index' or template.suffix == 'golden-hour' or template.suffix == 'bloom' %}
+      <nav class="house-ribbon" aria-label="Shopping services">
+        <a href="#/care?topic=delivery">{% render 'bloom-icon', name: 'box', icon_size: 16 %}<span>Free insured</span> delivery</a>
+        <a href="#/services/exchange">{% render 'bloom-icon', name: 'exchange', icon_size: 16 %}Gold exchange</a>
+        <a href="#/services/goldback">{% render 'bloom-icon', name: 'wallet', icon_size: 16 %}GoldBack<span> rewards</span></a>
+      </nav>
+    {% endif %}
     <header class="site-header" id="site-header">
       <div class="site-header__inner initial-header">
         <div class="mobile-tools">
@@ -38,11 +47,7 @@
           <a class="utility-link" href="{{ routes.search_url }}" aria-label="Search">{% render 'bloom-icon', name: 'search' %}</a>
         </div>
         <a class="wordmark" href="{{ routes.root_url }}" aria-label="{{ brand | escape }} home">
-          {%- if brand == 'My Carat' -%}
-            My <span aria-hidden="true">{% render 'bloom-icon', name: 'shine' %}</span> Carat
-          {%- else -%}
-            {{ brand | escape }}
-          {%- endif -%}
+          {% render 'glow-sun' %}{{ brand | escape }}
         </a>
         <nav class="header-tools" aria-label="Shopping tools">
           <a class="utility-link header-wallet" href="#/wallet" aria-label="GoldBack wallet">{% render 'bloom-icon', name: 'wallet' %}</a>

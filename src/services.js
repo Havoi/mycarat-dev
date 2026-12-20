@@ -16,6 +16,28 @@ export const serviceRoutes = [
 
 const base = '#/services'
 const drafts = new Map()
+const consultationKey = 'my-carat:appointment-briefs:v1'
+let consultations = []
+try {
+  const saved = JSON.parse(sessionStorage.getItem(consultationKey) || '[]')
+  if (Array.isArray(saved)) consultations = saved.filter(item => /^[a-f0-9]{20}$/.test(item?.id) && typeof item.text === 'string' && typeof item.title === 'string').slice(0,10)
+} catch {}
+
+function storeConsultations(list) {
+  consultations = list.slice(0,10)
+  try { sessionStorage.setItem(consultationKey, JSON.stringify(consultations)) } catch {}
+}
+
+// The route carries only a reference. Keep the brief separate from the shorter appointment notes.
+export function linkConsultation(link, title, text) {
+  const previous = consultations.find(item => item.text === text && item.title === title)
+  const id = previous?.id || Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => byte.toString(16).padStart(2,'0')).join('')
+  link.href = '#/services/appointment?consult=' + id
+  const remember = () => storeConsultations([{id,title,text}, ...consultations.filter(item => item.id !== id)])
+  link.addEventListener('click',remember)
+  link.addEventListener('auxclick',event => { if (event.button === 1) remember() })
+}
+
 const outside = ' target="_blank" rel="noopener noreferrer"'
 const source = 'https://mycarat.in'
 const live = (path, label) => `<a class="service-text-link" href="${source + path}"${outside}>${label} <span aria-hidden="true">↗</span></a>`
@@ -27,7 +49,7 @@ function trail(title) {
 
 function directory(media) {
   const cards = [
-    ['appointment', 'Meet a jeweller', 'Book a call, video chat or boutique visit.', media.serviceVisit, 'The seating area of the My Carat boutique'],
+    ['appointment', 'Meet a jeweller', 'Book a call, video chat or boutique visit.', media.consult, 'A jeweller presenting a ring'],
     ['exchange', 'Exchange a piece', 'Explore new uses for your gold and stones.', media.serviceExchange, 'A pair of gold bangles in sunlight'],
   ]
   return `<div class="shell service-page">${trail()}
@@ -210,8 +232,8 @@ function choose(name, label, values, initial, first = '') {
 
 function sourcePhoto(kind, media) {
   return kind === 'appointment'
-    ? [media.serviceVisit, 'A quiet seating area inside the My Carat boutique']
-    : [media.serviceExchange, 'Two gold bangles held above a dish']
+    ? [media.consult, 'A jeweller presenting a ring']
+    : [media.serviceExchange, 'Gold bangles and coins on a dish']
 }
 
 function appointmentDay(date) {
@@ -222,6 +244,7 @@ function reviewRows(kind, draft) {
   const rows = [['Your name', draft.name]]
   if (kind === 'appointment') {
     rows.push(['Appointment',draft.mode],['Preferred date',appointmentDay(draft.date)],['Preferred time',draft.time==='Flexible'?'Flexible, please suggest a time':draft.time + ' IST'])
+    if (draft.consultation) rows.push(['Consultation brief',draft.consultation.text])
   } else {
     rows.push(['Enquiry',draft.interest],['Original jeweller',draft.jeweller],['Your piece',draft.description])
     if (draft.file) rows.push(['Reference photo',draft.file.name])
@@ -235,10 +258,10 @@ function reviewRows(kind, draft) {
 function startForm(container, kind, media, ctx) {
   const appointment = kind === 'appointment'
   const title = appointment ? 'Meet a jeweller' : 'Exchange and upgrade'
-  const copy = appointment ? 'Choose how and when you would like to meet. The boutique confirms the time with you.' : 'Describe the piece you have and what you would like to keep, exchange or remake. A jeweller will discuss valuation after inspection.'
+  const copy = appointment ? 'Choose how and when you would like to meet. This is a preview. The boutique needs to confirm your appointment.' : 'Describe the piece you have and what you would like to keep, exchange or remake. A jeweller will discuss valuation after inspection.'
   const [photo,alt] = sourcePhoto(kind,media)
-  const draftKey=kind+(ctx.piece?.id||'')
-  const draft = drafts.get(draftKey) || {name:'',phone:'',email:'', mode:'Boutique visit', date:'', time:'', interest:exchangeOptions[0], jeweller:'My Carat', description:'', notes:'',file:null}
+  const draftKey=kind+(ctx.consultationId ? ':consult:'+ctx.consultationId : ctx.piece?.id||'')
+  const draft = drafts.get(draftKey) || {name:'',phone:'',email:'', mode:'Boutique visit', date:'', time:'', interest:exchangeOptions[0], jeweller:'My Carat', description:'', notes:'',file:null,consultation:ctx.consultation}
   const info=appointment?[]:exchangeNotes()
   if (!appointment) {
     draft.jeweller=info[0][1]
@@ -307,6 +330,12 @@ function startForm(container, kind, media, ctx) {
     review = false
     const heading = appointment ? 'Your appointment preferences' : 'About your piece'
     panel.innerHTML = `<h2 tabindex="-1">${heading}</h2><form class="service-form">
+      ${ctx.consultationId && draft.consultation === undefined ? '<p class="small-print">The brief is unavailable in this tab. You can still choose a time.</p>' : ''}
+      ${draft.consultation ? `<details class="exchange-recap" data-consultation>
+        <summary>Consultation brief · ${esc(draft.consultation.title)}</summary>
+        <dl class="service-summary"><div><dt>To discuss</dt><dd>${esc(draft.consultation.text)}</dd></div></dl>
+        <button type="button" class="service-clear" data-remove-consultation>Remove from appointment</button>
+      </details>` : ''}
       ${appointment ? choose('mode','How would you like to meet?',appointmentModes,draft.mode) : choose('interest','What would you like to do?',exchangeOptions,draft.interest)}
       ${appointment ? `<div class="service-field-pair"><label>Preferred date<input name="date" type="date" min="${nowInIndia().date}" value="${esc(draft.date)}" required></label>
         ${choose('time','Time in India (IST)',timeSlots,draft.time,'Choose a time')}</div>` :
@@ -316,7 +345,7 @@ function startForm(container, kind, media, ctx) {
       <label>Your name<input name="name" autocomplete="name" maxlength="90" required value="${esc(draft.name)}"></label>
       <div class="service-field-pair"><label>Phone <span>(optional)</span><input type="tel" autocomplete="tel" inputmode="tel" name="phone" minlength="7" maxlength="28" value="${esc(draft.phone)}"></label>
       <label>Email <span>(optional)</span><input type="email" autocomplete="email" name="email" maxlength="150" value="${esc(draft.email)}"></label></div>
-      <label>Notes <span>(optional)</span><textarea name="notes" rows="2" maxlength="450" placeholder="${appointment ? 'What would you like to discuss?' : 'Weight, purity or a question for the jeweller'}">${esc(draft.notes)}</textarea></label>
+      <label>${draft.consultation?'Additional notes':'Notes'} <span>(optional)</span><textarea name="notes" rows="2" maxlength="450" placeholder="${appointment ? 'What would you like to discuss?' : 'Weight, purity or a question for the jeweller'}">${esc(draft.notes)}</textarea></label>
       <button type="submit" class="button">${appointment ? 'Review appointment request' : 'Review exchange enquiry'}</button></form>`
     if (!appointment) showPhoto()
     if (focus) panel.querySelector('h2').focus()
@@ -362,6 +391,12 @@ function startForm(container, kind, media, ctx) {
   panel.addEventListener('change',({target}) => { if (target.id === 'service-photo') upload(target) })
   panel.addEventListener('click',event => {
     if (event.target.closest('[data-edit]')) renderForm(true)
+    if (event.target.closest('[data-remove-consultation]')) {
+      storeConsultations(consultations.filter(item => item.id !== ctx.consultationId))
+      draft.consultation = null
+      renderForm()
+      panel.querySelector('[name="mode"]').focus()
+    }
     if (event.target.closest('[data-remove-photo]')) {
       ++photoSequence
       checkingPhoto = false
@@ -399,7 +434,14 @@ function startForm(container, kind, media, ctx) {
 export function mountServices(container,{route,media,products,bag,member}) {
   const ctx=contextFor(route,products,bag)
   switch (route.path) {
-    case base + '/appointment': return startForm(container,'appointment',media,ctx)
+    case base + '/appointment': {
+      const id = route.params.get('consult')
+      if (!ctx.piece && /^[a-f0-9]{20}$/.test(id)) {
+        ctx.consultationId = id
+        ctx.consultation = consultations.find(item => item.id === id)
+      }
+      return startForm(container,'appointment',media,ctx)
+    }
     case base + '/exchange': return mountExchange(container,media,ctx)
     case base + '/exchange/request': return startForm(container,'exchange',media,ctx)
     case base + '/returns': return mountAftercare(container,route,products,media)

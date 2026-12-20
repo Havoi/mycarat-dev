@@ -22,7 +22,7 @@
 .preview-tag {flex:none;color:var(--muted);font:500 .72rem/1.2 var(--sans);letter-spacing:.02em}
 .wallet-layout {display:grid;grid-template-columns:1fr;gap:28px}
 .goldback-card,.member-card,.reward-poster {position:relative;isolation:isolate;overflow:hidden}
-.goldback-card,.reward-poster {background:radial-gradient(ellipse at 93% 88%,#fce4d5 0,transparent 52%),linear-gradient(112deg,#f0e3fb 4%,#f8edf7 63%,#ffe9dd);border-radius:26px}
+.goldback-card,.reward-poster {background:radial-gradient(ellipse at 93% 88%,#eed6ba 0,transparent 52%),linear-gradient(112deg,#f8e7d3 4%,#fcf2e3 63%,#fff1df);border-radius:8px}
 .goldback-card {padding:clamp(22px,4vw,42px);display:flex;flex-direction:column;align-items:flex-start;color:var(--ink)}
 .goldback-card>p {font-size:.875rem;font-weight:530}
 .coin-portrait {position:absolute;right:2%;width:42%;top:5%;z-index:-1;max-width:215px}
@@ -40,24 +40,24 @@
 .activity h2,.reward-how h2,.reward-earn h2 {font:550 clamp(1.88rem,3vw,2.5rem)/1.1 var(--display);letter-spacing:-.025em}
 .activity-switch {display:flex;align-items:center;gap:8px;margin:13px 0 9px}
 .activity-switch button {background:none;border:1px solid var(--line);border-radius:30px;color:var(--muted);font:500 .82rem/1.15 var(--sans);min-height:41px;padding:8px 17px}
-.activity-switch button[aria-pressed=true] {background:#f1e7f7;border-color:var(--wine);color:var(--garnet)}
+.activity-switch button[aria-pressed=true] {background:#f4e2c9;border-color:var(--wine);color:var(--garnet)}
 .reward-history {list-style:none;margin:0 0 18px;padding:0}
 .reward-row {display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;padding:17px 0;border-bottom:1px solid var(--line);font-size:.905rem}
 .reward-row>div:last-child {text-align:right;color:var(--wine);font-variant-numeric:tabular-nums}
 .reward-history strong {font-weight:570;display:block;line-height:1.32}
 .reward-history small {display:block;font-size:.745rem;margin-top:4px}
 .reward-glyph {display:grid;place-items:center;width:36px;height:36px;color:#965718;border-radius:50%;background:#fbead7}
-.reward-glyph--spent {background:#f2e7f7;color:var(--wine)}
+.reward-glyph--spent {background:#f2e5d6;color:var(--wine)}
 .member-card .bloom-coins {position:absolute;width:26%;right:4%;top:5%;z-index:-1}
 .member-card p strong {font-size:1.35rem;font-weight:550}
 .member-card .button {gap:9px}
 .redeem-panel .panel-body>.bloom-object {width:94px;margin:0 0 18px}
 .redeem-form {display:grid;gap:14px;font-size:.94rem}
 .redeem-max,.redeem-field,.redeem-math p,.reward-math p {display:flex;justify-content:space-between;align-items:center;gap:10px}
-.redeem-max {background:linear-gradient(112deg,#f0e3fb,#ffe9dd);border-radius:16px;padding:12px 18px}
+.redeem-max {background:linear-gradient(112deg,#f8e7d3,#fff1df);border-radius:8px;padding:12px 18px}
 .redeem-max strong {display:block;font-size:1.65rem}
 .redeem-max .bloom-coins {width:80px}
-.redeem-field,.reward-earn input {border:1px solid #ae93b6;border-radius:14px;background:white;padding:3px 14px;font-size:1.16rem}
+.redeem-field,.reward-earn input {border:1px solid #9b7751;border-radius:8px;background:white;padding:3px 14px;font-size:1.16rem}
 .redeem-field:focus-within {outline:2px solid var(--wine);outline-offset:2px}
 .redeem-field input {flex:1;min-width:0;background:transparent;border:0;color:inherit;height:46px;outline:0;font:inherit}
 .redeem-field .link-button {font-size:.9rem}
@@ -80,7 +80,7 @@
 .reward-earn p,.reward-how li {font-size:.95rem;color:var(--muted)}
 .reward-earn label {font-weight:530;font-size:.875rem;margin-top:5px}
 .reward-earn input {width:100%;padding:13px;color:var(--ink)}
-.earn-result {width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:16px 18px;background:var(--surface);border-radius:16px;color:var(--wine);font-size:.9rem}
+.earn-result {width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:16px 18px;background:var(--surface);border-radius:8px;color:var(--wine);font-size:.9rem}
 .earn-result strong {font:600 1.32rem var(--sans)}
 .earn-result small {color:var(--muted);grid-column:2;text-align:right}
 .reward-how .reward-note {margin:18px 0}
@@ -120,10 +120,10 @@
 .member-levels thead th {font-size:clamp(.75rem,1.17vw,.85rem);color:var(--muted);padding-block:8px;font-weight:530;border-bottom:1px solid var(--line)}
 .member-levels tr>:last-child {text-align:right;padding-right:13px}
 .member-levels tbody tr>:last-child {font-size:1rem;font-weight:620;color:var(--wine)}
-.member-levels .level-current>* {background:linear-gradient(0deg,#f2e7fa,#f4eafa);color:var(--garnet)}
+.member-levels .level-current>* {background:linear-gradient(0deg,#f6e6cc,#f7ead8);color:var(--garnet)}
 .member-levels .level-current th {border-radius:13px 0 0 13px}
 .member-levels .level-current td:last-child {border-radius:0 13px 13px 0}
-.you-label {display:inline-block;font:600 .68rem/1.5 var(--sans);padding:2px 7px;border-radius:20px;background:var(--wine);color:white;vertical-align:middle;margin-left:3px}
+.you-label {display:inline-block;font:600 .68rem/1.5 var(--sans);padding:2px 7px;border-radius:8px;background:var(--wine);color:white;vertical-align:middle;margin-left:3px}
 .level-progress {padding:19px 0;margin-top:6px;border-top:1px solid var(--line)}
 .level-progress>div {display:flex;align-items:baseline;gap:12px;justify-content:space-between;margin-bottom:5px}
 .level-progress strong {font:500 1.25rem var(--reading);letter-spacing:-.02em}
@@ -131,7 +131,7 @@
 .level-progress p {font-size:.85rem}
 .level-progress progress {width:100%;height:7px;display:block;margin:10px 0;border:none;appearance:none;border-radius:4px;overflow:hidden;background:var(--surface)}
 .level-progress progress::-webkit-progress-bar {background:var(--surface)}
-.level-progress progress::-webkit-progress-value {background:linear-gradient(90deg,var(--wine),#bd819e);border-radius:4px}
+.level-progress progress::-webkit-progress-value {background:linear-gradient(90deg,var(--wine),#d19e53);border-radius:4px}
 .level-progress progress::-moz-progress-bar {background:var(--wine);border-radius:4px}
 .member-benefits {border-block:1px solid var(--line);font-size:.9rem}
 .member-benefits summary {display:flex;align-items:center;justify-content:space-between;min-height:53px;color:var(--wine);font-weight:600;list-style:none;cursor:pointer}
@@ -143,7 +143,7 @@
 .member-benefits dd {margin:0;font-size:.88rem}
 .rewards-page .reward-earn {gap:10px;min-width:0}
 .reward-earn .return-selection {width:100%;margin:6px 0}
-.reward-field {display:flex;width:100%;align-items:center;border:1px solid #ac93b2;border-radius:14px;min-height:48px;background:white;padding:0 14px;gap:8px}
+.reward-field {display:flex;width:100%;align-items:center;border:1px solid #ad8753;border-radius:8px;min-height:48px;background:white;padding:0 14px;gap:8px}
 .reward-field:focus-within {outline:2px solid var(--wine);outline-offset:2px}
 .reward-field input {flex:1;min-width:0;padding:11px 0;font-size:1.12rem;border:0;outline:0}
 .reward-field input:focus-visible {outline:none}
@@ -151,7 +151,7 @@
 .earn-result {gap:3px 12px}
 .earn-result small {grid-column:1;grid-row:2;text-align:left}
 .earn-result strong {font-size:1.36rem;grid-row:1/3;grid-column:2}
-.rewards-page .earn-result p {margin-top:8px;border-top:1px solid #e3d2e1;padding-top:10px;font-size:.84rem}
+.rewards-page .earn-result p {margin-top:8px;border-top:1px solid #dfcaad;padding-top:10px;font-size:.84rem}
 @media(max-width:600px) {
   .rewards-spread {gap:24px;margin-top:18px}
   .reward-poster {padding-block:19px}

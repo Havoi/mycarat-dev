@@ -1,4 +1,6 @@
-# My Carat Bloom
+# My Carat · Golden Hour Glow
+
+[Open the storefront](https://mycarat-garnet.evolving-sys-7901.chatgpt.site/golden-hour/) · [Try phone sizes](https://mycarat-garnet.evolving-sys-7901.chatgpt.site/gallery/?preview=golden-hour) · [Watch the walkthrough](https://mycarat-garnet.evolving-sys-7901.chatgpt.site/updates/#tour)
 
 Mobile-first Shopify theme for the **frontend preview**. Use the theme library preview and keep the customer-facing theme unchanged. Prices, inventory, GoldBack, time slots, payment options and tracking are sample values. The preview never places a Shopify order or charges a payment method.
 
@@ -24,11 +26,23 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 | Review requests | `#/requests` |
 | Revisit a sample order | `#/orders` |
 
-Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
+The featured edit opens from **Shop the collection**. Select the Baguette Brilliance Half Eternity Ring. Open **Customise price**, enter ₹32,000 and use the suggested 14 KT option. In **Customise design**, choose rose gold, select size 13 and try an inscription. Tap **Done**, add the ring to the bag and open Wallet from the header. In a fresh preview, applying the full ₹1,240 balance brings the ₹31,947 estimate down to ₹30,707.
 
-## Bloom 0.4.0
+Return to your bag and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
 
-The opening campaign keeps the original hand and flower photograph. The category and finish controls use matching jewellery photographs. The original campaign lettering is paired with Newsreader for product names and Plus Jakarta Sans for controls. The font licences are in `assets/`.
+## Golden Hour Glow 1.0.0
+
+The new theme carries the Golden Hour portrait, low sun and jewellery photography from the design study across discovery, customisation, gifting and service pages. Cormorant Garamond is used for the campaigns, Gilda Display for headings and product names, DM Sans for controls and Allura for script samples. The font licences are in `assets/`.
+
+A first visit opens three campaign stories, the six main shopping categories and a curated edit. The design desk accepts a sketch, an heirloom or an occasion as a starting point. The phone navigation keeps Home, Shop, Design, Consult and Account. Wallet remains a separate GoldBack destination in the header, menu and Account.
+
+- Choose a category or use the search, style quiz or gift finder. Try the **On model** switch, compare finishes and open a piece from the grid. The gallery starts with the selected photo. It respects reduced-motion settings.
+- Shortlist two pieces, compare them and use **Ask about both**. A gift limit follows choices into consultation, product suggestions and bag edits.
+- Review a custom brief, save it to Account and continue it later. References selected from the device stay local. Reattach files after a reload.
+- The quote flow separates the jewellery subtotal, possible rewards and an exchange estimate. GoldBack becomes a transaction only for a confirmed preview order. A trade-in estimate requires a separate appraisal.
+- A ring without a size needs a size confirmation before it moves into the workshop. Aftercare keeps the item number and asks before including an inscription in a message.
+
+### Product controls
 
 Open a product to see **View quote**. Cards and quick views show the price only. On phones **Consult** and **Add to bag** stay visible above the bottom safe area from the first screen. They move out of the way of an on-screen keyboard. To compare with buttons that appear below the price first, open **Theme settings → Product pages → Mobile purchase buttons**. In the local preview, use `/?purchase=inline#/piece/baguette-brilliance-half-eternity-ring`.
 
@@ -42,9 +56,13 @@ The sample member starts with ₹87,000 of annual eligible spend. The preview us
 
 ## Shopify setup
 
-The home and `page.bloom` templates use `sections/mycarat-bloom.liquid`. Edit the portrait, heading, accent and destination links in the theme editor. The header keeps Wallet, Saved and Bag separate. The phone tabs are Home, Shop, Design, Consult and Account.
+The theme root is this repository. Connect the `main` branch under **Online Store → Themes** or add the Shopify CLI theme zip to the theme library. Open **Preview**. Keep it unpublished while the services use sample data.
 
-Standalone page templates such as `page.wallet`, `page.exchange`, `page.aftercare`, `page.customise-price` and `page.customise-design` are optional. Use the editor to preview a template with a page. Adding a template to a theme does not create a page record in Shopify.
+The homepage and `page.golden-hour` use `sections/mycarat-bloom.liquid`. The previous `page.bloom` template and section filename remain compatible with existing page assignments. The Golden Hour section has separate phone and landscape image pickers, campaign text, category links and service headings. Existing Bloom artwork is archived under `src/previous-bloom/` and is excluded from theme packages.
+
+There are 23 optional alternate page templates. For an existing Shopify page, choose the theme template for that destination and preview it with the connected theme. The same sections work directly from the storefront links.
+
+Examples include `page.wallet`, `page.exchange`, `page.aftercare`, `page.requests`, `page.customise-price` and `page.customise-design`. Adding a template to a theme does not create a page record in Shopify.
 
 The Shopify product, collection, cart and search templates include store data when present. A matching catalogue product opens the interactive preview. Preview purchases use a local bag. The existing Shopify cart is never modified.
 
@@ -55,8 +73,13 @@ See [GitHub integration](https://shopify.dev/docs/storefronts/themes/tools/githu
 Install Node.js and run `npm ci`. Use `npm run build` after changes in `src/` and include the rebuilt `assets/bloom.js` and `assets/bloom.css` in commits. Shopify reads the compiled theme directly.
 
 - `npm run preview` runs the local LiquidJS fixture on http://127.0.0.1:4391/. Shopify provides its own Liquid runtime and pagination.
-- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`. The tests check catalogue estimates and request-only items, mobile discovery, product cards and actions, membership changes, customisation, checkout, aftercare, appointments, exchange and native Shopify routes.
+- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`. The tests check catalogue estimates and request-only items, finish photos, gift and Wallet navigation, mobile discovery, product cards and actions, membership changes, customisation, checkout, aftercare, appointments, exchange, native Shopify routes and theme-editor reloads. The browser tests can use `BLOOM_SHOTS` for screenshots.
 - Use Shopify CLI for `shopify theme check` and `shopify theme package`.
+- Run `node scripts/portable.cjs <output.html>` after building for an offline, single-file browser preview with the jewellery catalogue and embedded fonts. Choose a path outside the theme. Outgoing links still need an internet connection.
+
+## Photography
+
+The product records keep the original Shopify variant IDs. Some source filenames and variant thumbnails disagree with the photographed metal. `src/finish-photos.js` records the reviewed views by handle and finish. `src/finish-sources.json` records the original product images for the added views. A shared photo for yellow and rose gold is identified as a fit reference on the Cushion Halo Solitaire Ring (ref. 8490236149943) and the on-model view of the Bloom Halo Solitaire Pendant. Verify actual products with the merchant before launch. The jewellery collection uses My Carat catalogue photos. The illustrated lifestyle and service artwork is for this preview.
 
 ## Integration boundaries
 

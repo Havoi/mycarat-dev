@@ -1,16 +1,20 @@
+import {finishPhotos} from './finish-photos.js'
+
 // A relative path in local tests or the theme's own CDN directory in Shopify.
 const directory = globalThis.document?.documentElement?.dataset?.assets || './assets/'
 export const asset = file => directory + file
 
 export const media = {
+  giving: asset("glow-giving.webp"),
   phone: asset("glow-mobile.webp"),
+  bench: asset("jewellers-bench.webp"),
   engraving: asset("hourglass-engraving.webp"),
   materials: asset("materials.webp"),
-  gift: asset("bloom-gift.webp"),
-  keepsake: asset("bloom-gift.webp"),
-  glowTiles: asset("bloom-edit.webp"),
-  muse: asset("bloom-portrait.webp"),
-  categories: asset("bloom-edit.webp"),
+  gift: asset("glow-gift.webp"),
+  keepsake: asset("glow-gift.webp"),
+  glowTiles: asset("glow-categories.webp"),
+  muse: asset("glow-wide.webp"),
+  categories: asset("glow-categories.webp"),
   nyx: asset("house-nyx.webp"),
   hera: asset("house-hera.webp"),
   theia: asset("house-theia.webp"),
@@ -20,15 +24,15 @@ export const media = {
   durga: asset("j-blooming-marquise-cluster-earrings-yellow-worn.webp"),
   tennis: asset("editorial-tennis.webp"),
   studs: asset("editorial-studs.webp"),
-  logo: asset("my-carat-seal.webp"),
+  logo: asset("golden-sun.webp"),
   solitaire: asset("solitaire-still-life.webp"),
-  consult: asset("bloom-consult.webp"),
-  custom: asset("bloom-design.webp"),
-  designDesk: asset("design-desk.webp"),
+  consult: asset("glow-consult.webp"),
+  custom: asset("glow-design.webp"),
+  designDesk: asset("glow-desk.webp"),
   serviceVisit: asset("services-boutique.webp"),
-  serviceExchange: asset("bloom-exchange.webp"),
-  servicePrice: asset("bloom-price.webp"),
-  serviceDesign: asset("bloom-design.webp"),
+  serviceExchange: asset("glow-exchange.webp"),
+  servicePrice: asset("glow-price.webp"),
+  serviceDesign: asset("glow-design.webp"),
 };
 
 const metals = [
@@ -56,9 +60,9 @@ function addGallery({ hasDetailPhotos = false, ...piece }) {
     id,
     label,
     images: galleryViews[piece.type].map(([view, viewLabel]) => {
-      const path = asset(`j-${piece.id}-${id}-${view}`);
-      const image = { src: `${path}.webp`, label: viewLabel };
-      if (hasDetailPhotos) image.zoomSrc = `${path}-detail.webp`;
+      const path = `j-${piece.id}-${id}-${view}`;
+      const image = { src: asset(`${path}.webp`), label: viewLabel };
+      if (hasDetailPhotos) image.zoomSrc = asset(`${path}-detail.webp`);
       return image;
     }),
   }));
@@ -561,15 +565,45 @@ const publicRecords = [
 const wornLabels = {rings: "On hand", earrings: "On ear", bracelets: "On wrist", pendants: "On neck", "pendant-sets": "As worn"};
 const originalPieces = new Map(originalEdit.map(piece => [piece.id, piece]));
 
+// On-hand solitaires in this series are photographed near the lower edge.
+// Keep the stone in the frame on shallow phone and tablet galleries.
+function focalPoint(product, photo) {
+  if (photo.label !== wornLabels[product.type]) return ''
+  if (product.type === 'rings') {
+    if (['baguette-brilliance-half-eternity-ring','bezel-arc-diamond-band-ring','chevron-crest-diamond-ring','lattice-bloom-cocktail-ring','dual-tone-grid-band-ring','framed-sparkle-statement-ring'].includes(product.id)) return ''
+    return 'ring'
+  }
+  if (product.type === 'pendants') return 'pendant'
+  if (['earrings','bracelets'].includes(product.type)) return 'detail'
+  return ''
+}
+
+const viewLabels = {studio:'Catalogue view', angle:'Angled view', second:'Setting view', third:'Detail view'}
+function cataloguePhotos(record, metal, colour) {
+  const set = finishPhotos[record.id]
+  const slot = metals.indexOf(metal)
+  const views = new Set([...colour.views,...Object.keys(set || {})])
+  // For two band designs all three original files were the same hand photo.
+  // The additional on-hand angles come from this product's own gallery.
+  if (set?.worn && !set.studio) views.delete('studio')
+  return ['studio','angle','second','third','worn'].filter(view=>views.has(view)).map(view=>({
+    src:asset(set?.[view]?.[slot] || `j-${record.id}-${metal.id}-${view}.webp`),
+    label:view==='worn' ? wornLabels[record.type] : viewLabels[view],
+  }))
+}
+
 export const products = publicRecords.map(({colours, ...record}) => {
   const original = originalPieces.get(record.id);
   const finishes = metals.filter(metal => colours[metal.id]).map(metal => {
     const colour = colours[metal.id];
     const approved = original?.finishes.find(finish => finish.id === metal.id);
-    const images = approved?.images ?? colour.views.map(view => ({
-      src: asset(`j-${record.id}-${metal.id}-${view}.webp`),
-      label: view === "worn" ? wornLabels[record.type] : view === "angle" ? "Angled view" : "Catalogue view",
-    }));
+    const images = approved?.images ?? cataloguePhotos(record,metal,colour);
+    if (metal.id !== 'white' && ['cushion-halo-solitaire-ring-34','bloom-halo-solitaire-pendant'].includes(record.id)) {
+      // The on-model photograph is shared by both coloured finishes.
+      const shared = images.find(photo => photo.label === wornLabels[record.type])
+      if (shared) shared.reference = true
+    }
+    for (const photo of images) photo.focalPoint=focalPoint(record,photo)
     return {...metal, variantId: colour.variantId, images};
   });
   return {...record, style: original?.style ?? record.style, story: original?.story ?? record.story ?? "",

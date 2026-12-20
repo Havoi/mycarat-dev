@@ -1,25 +1,47 @@
-import {products as catalogue} from './pricing.js'
+import {hasDiamonds, products as catalogue} from './pricing.js'
+import {validBudget} from './budget.js'
 
-const fields = {size:'Size', measurement:'Measurement', engraving:'Engraving', script:'Lettering', manual:'Custom grade', purity:'Gold purity', stone:'Stone colour', shape:'Stone shape', grade:'Diamond grade'}
+const fields = {size:'Size', measurement:'Measurement', engraving:'Engraving', script:'Lettering', manual:'Custom grade', purity:'Gold purity', stone:'Stone colour', shape:'Stone shape', grade:'Diamond grade', budget:'Budget'}
 const storageKey = 'my-carat:private-options:v1'
+const budgetKey = 'my-carat:budget-specs:v1'
 let saved = []
 try {
   const entries = JSON.parse(sessionStorage.getItem(storageKey) || '[]')
   if (Array.isArray(entries)) saved = entries.filter(entry => entry && typeof entry.id === 'string').slice(-150)
 } catch {}
 
+export function clearDiamondChoices(prefs) {
+  delete prefs.shape
+  delete prefs.grade
+  delete prefs.manual
+}
+
 export function normalisePreferences(value) {
   const cleaned = {}
   for (const key of Object.keys(fields)) {
-    const text = typeof value?.[key] === 'string' ? value[key].trim().slice(0, key === 'engraving' ? 20 : 80) : ''
-    if (text) cleaned[key] = text
+    const text = typeof value?.[key] === 'string' ? value[key].trim() : ''
+    if (key === 'budget') {
+      if (/^[1-9]\d*$/.test(text) && validBudget(Number(text))) cleaned.budget = text
+    } else if (text) cleaned[key] = text.slice(0, key === 'engraving' ? 20 : 80)
   }
   if (!cleaned.engraving) delete cleaned.script
+  if (cleaned.stone === 'None') clearDiamondChoices(cleaned)
   return cleaned
 }
 
 export function preferenceSummary(value) {
-  return Object.entries(normalisePreferences(value)).map(([key,text]) => fields[key] + ' · ' + text).join(' / ')
+  return Object.entries(normalisePreferences(value)).map(([key,text]) => {
+    if (key==='stone' && text==='None') return 'No stones'
+    if (key==='budget') return 'Budget · ₹'+Number(text).toLocaleString('en-IN')
+    return fields[key] + ' · ' + text
+  }).join(' / ')
+}
+
+// Only specifications with an applied budget can reopen in a later browser
+// session. Keep ordinary edits tab-local and keep all values out of the URL.
+function budgetSpecs() {
+  const entries = readSavedValue(budgetKey)
+  return Array.isArray(entries) ? entries.filter(entry => typeof entry?.id === 'string').slice(-150) : []
 }
 
 export function rememberPreferences(value) {
@@ -29,14 +51,25 @@ export function rememberPreferences(value) {
   const previous = saved.find(entry => JSON.stringify(entry.prefs) === json)
   if (previous) return previous.id
   const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => byte.toString(16).padStart(2,'0')).join('')
-  saved.push({id,prefs})
+  const entry = {id,prefs}
+  saved.push(entry)
   saved = saved.slice(-150)
   try { sessionStorage.setItem(storageKey, JSON.stringify(saved)) } catch {}
+  if (prefs.budget) {
+    try { localStorage.setItem(budgetKey, JSON.stringify([...budgetSpecs(),entry].slice(-150))) } catch {}
+  }
   return id
 }
 
 export function recallPreferences(id) {
-  return normalisePreferences(saved.find(entry => entry.id === id)?.prefs)
+  if (!id) return {}
+  const entry = saved.find(item => item.id === id)
+  if (entry) return normalisePreferences(entry.prefs)
+  const prefs = normalisePreferences(budgetSpecs().find(item => item.id === id)?.prefs)
+  if (!prefs.budget) return {}
+  // Reuse the same reference if a later visit keeps the original choices.
+  saved = [...saved,{id,prefs:{...prefs}}].slice(-150)
+  return prefs
 }
 
 const legacyShortlist = 'my-carat:shortlist:v1'
@@ -61,12 +94,17 @@ export function savedPieces(onlyPiece) {
     const entry = saved === undefined ? legacy[legacyIndex] : saved
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return []
     const metal = piece.finishes.find(({id}) => id === entry.metal) ?? piece.finishes[0]
-    const origin = piece.material !== 'gold' && ['natural', 'lab'].includes(entry.origin) ? entry.origin : ''
-    return [{id: piece.id, metal: metal.id, origin, preferences: normalisePreferences(entry.preferences), time: Number.isFinite(entry.time) ? entry.time : -legacyIndex}]
+    const preferences = normalisePreferences(entry.preferences)
+    const origin = hasDiamonds(piece,preferences) && ['natural', 'lab'].includes(entry.origin) ? entry.origin : ''
+    return [{id: piece.id, metal: metal.id, origin, preferences, time: Number.isFinite(entry.time) ? entry.time : -legacyIndex}]
   }).sort((a, b) => b.time - a.time)
 }
 
 export function storePiece(id, entry) {
+  if (entry?.preferences) {
+    const preferences = normalisePreferences(entry.preferences)
+    entry = {...entry,preferences,origin:preferences.stone==='None'?'':entry.origin}
+  }
   try {
     // Each piece has its own key so tabs can save different pieces independently.
     // A null entry also suppresses a piece from the earlier array format.
@@ -120,8 +158,12 @@ export function readEstimates() {
   try {values ??= JSON.parse(localStorage.getItem(quoteKey) || '[]')} catch {}
   return (Array.isArray(values)?values:[]).slice(0,30).flatMap(item=>{
     const piece=catalogue.find(p=>p.id===item?.id)
-    if(!piece || !Number.isSafeInteger(item.time) || !Number.isFinite(item.total) || !piece.finishes.some(f=>f.id===item.metal))return []
-    return [{id:piece.id, time:item.time, metal:item.metal, origin:piece.material==='gold'?'':item.origin==='natural'?'natural':'lab', preferences:normalisePreferences(item.preferences), total:item.total}]
+    if(!piece || !Number.isSafeInteger(item.time) || !piece.finishes.some(f=>f.id===item.metal))return []
+    const preferences=normalisePreferences(item.preferences)
+    const redesign=preferences.stone==='None' && piece.material!=='gold'
+    if(!redesign && !Number.isFinite(item.total))return []
+    const origin=hasDiamonds(piece,preferences) ? (item.origin==='natural'?'natural':'lab') : ''
+    return [{id:piece.id, time:item.time, metal:item.metal, origin, preferences, total:redesign?null:item.total}]
   })
 }
 function writeEstimates(values) {
@@ -130,7 +172,9 @@ function writeEstimates(values) {
 }
 export const removeEstimate = time => writeEstimates(readEstimates().filter(q=>q.time!==time))
 export function keepEstimate(product,selection,total) {
-  const entry={id:product.id,metal:selection.metal,origin:product.material==='gold'?'':selection.origin||'lab',preferences:normalisePreferences(selection.preferences)}
+  const preferences=normalisePreferences(selection.preferences)
+  if (preferences.stone==='None' && product.material!=='gold') return false
+  const entry={id:product.id,metal:selection.metal,origin:product.material==='gold'?'':selection.origin||'lab',preferences}
   const different=q=>entry.id!==q.id || entry.metal!==q.metal || entry.origin!==q.origin || JSON.stringify(entry.preferences)!==JSON.stringify(q.preferences)
   const existing=readEstimates()
   // A saved quote's timestamp also identifies its View, Add and Remove controls.

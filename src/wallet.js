@@ -25,7 +25,7 @@ export function mountWallet(container,{products,route,notify}) {
     const ctx = contextFor(route,products,bag)
     const totals = rewardTotals(bag,available,paymentPreferences().goldback,membership.current.rate)
     const used = totals.used
-    const source = ctx.piece ? ctx.path : route.params.get('from')==='account'?'#/account':bag!==0?'#/bag':'#/shop'
+    const source = route.params.get('from')==='account'?'#/account':bag!==0?'#/bag':'#/shop'
     const action = used ? 'Edit redemption' : 'Redeem GoldBack'
     container.innerHTML=`<div class="shell goldback-page">
       ${breadcrumbs([['Home','#/'],['Account','#/account'],['GoldBack wallet']])}
@@ -41,7 +41,8 @@ export function mountWallet(container,{products,route,notify}) {
           </div>
           ${used?`<a class="wallet-applied" href="#/bag">${icon('tick',17)} ${money(used)} applied · View bag ${icon('right',15)}</a>`:''}
           <div class="wallet-hint">
-            <p>${used ? 'Your balance changes when you confirm the preview order.' : '100 points take ₹1 off your next purchase.'}</p>
+            <p>${used ? `Bag subtotal ${money(bag)} · ${money(totals.due)} after GoldBack. Your balance changes when you confirm the preview order.` :
+              ctx.piece && bag===0 && ctx.amount ? 'Add your chosen piece to the bag to redeem GoldBack.' : '100 points take ₹1 off your next purchase.'}</p>
             <a class="text-link" href="${esc(href('#/services/goldback',ctx.query))}">How GoldBack works ${icon('right',14)}</a>
           </div>
           ${ctx.piece?ctx.markup:`<a class="wallet-back" href="${esc(source)}">${icon('left',16)}${source==='#/account'?'Back to account':source==='#/bag'?'Back to bag':'Browse jewellery'}</a>`}
@@ -61,7 +62,7 @@ export function mountWallet(container,{products,route,notify}) {
       container.querySelectorAll('[data-activity]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.activity===filter))
     }
     container.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{filter=b.dataset.activity; rows()})
-    container.querySelector('[data-redeem]').onclick=()=>redeemSheet(container,{readBalance:rewardsBalance,readTotal:()=>bagEstimate(products),after:message=>{
+    container.querySelector('[data-redeem]').onclick=()=>redeemSheet(container,{context:ctx,readBalance:rewardsBalance,readTotal:()=>bagEstimate(products),after:message=>{
       draw()
       container.querySelector('.wallet-applied, [data-redeem]')?.focus({preventScroll:true})
       notify(message)
@@ -69,5 +70,15 @@ export function mountWallet(container,{products,route,notify}) {
     rows()
   }
   draw()
-  return watchBag(()=>{if(!container.querySelector('dialog[open]')) draw()})
+  return watchBag(()=>{
+    const dialog=container.querySelector('.redeem-panel[open]')
+    if(!dialog)return draw()
+    // Keep the open form intact. On dismissal, refresh only if this wallet is still mounted.
+    const wallet=container.querySelector('.wallet-layout')
+    dialog.onclose=()=>{
+      if(!wallet?.isConnected)return
+      draw()
+      container.querySelector('[data-redeem]').focus({preventScroll:true})
+    }
+  })
 }

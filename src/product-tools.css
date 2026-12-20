@@ -1,19 +1,19 @@
-/* Bloom's two ways to make a piece yours share one control and one edit session. */
+/* The two ways to make a piece yours share one control and one edit session. */
 .piece-studio {margin:16px 0 20px;container-type:inline-size;overflow-anchor:none}
 .piece-studio [hidden] {display:none!important}
 .customise-pair {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;isolation:isolate;
-  border:1px solid #e9d7dc;border-radius:22px;background:linear-gradient(112deg,#ffe9d2,#fff2e9 38%,#fdf1f4 52%,#f0e2fa);
+  border:1px solid #e5cba7;border-radius:8px;background:linear-gradient(112deg,#f8e3c3,#fff1dc 38%,#fff3e3 52%,#f5e0c3);
 }
 .customise-pair::after {
-  content:"";position:absolute;left:50%;top:21%;height:58%;width:1px;background:#8e667b40;pointer-events:none
+  content:"";position:absolute;left:50%;top:21%;height:58%;width:1px;background:#8e593647;pointer-events:none
 }
 .customise-pair button {
   display:flex;align-items:center;justify-content:center;gap:5px;min-height:84px;padding:7px 6px 7px 2px;
-  color:#573b60;font:520 .86rem/1.35 var(--sans);letter-spacing:-.015em;text-align:left;
-  background:none;border:1.5px solid transparent;border-radius:21px;position:relative
+  color:#56321f;font:520 .86rem/1.35 var(--sans);letter-spacing:-.015em;text-align:left;
+  background:none;border:1.5px solid transparent;border-radius:8px;position:relative
 }
-.customise-pair button:first-child {color:#71402f}
+.customise-pair button:first-child {color:#56321f}
 .customise-pair button em {
   display:flex;align-items:baseline;gap:8px;margin-top:3px;
   font:italic 475 1.73rem/1 var(--reading);letter-spacing:-.04em
@@ -30,8 +30,8 @@
 .tool-review {
   display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:17px
 }
-.tool-review .tool-zoom {flex:none;position:relative;width:clamp(56px,19%,76px);padding:0;border:0;background:var(--surface);border-radius:16px;color:var(--wine)}
-.tool-zoom img {width:100%;height:auto;aspect-ratio:1;mix-blend-mode:multiply;object-fit:contain;border-radius:inherit}
+.tool-review .tool-zoom {flex:none;position:relative;width:clamp(56px,19%,76px);padding:0;border:0;background:var(--surface);border-radius:8px;color:var(--wine)}
+.tool-zoom img {width:100%;height:auto;aspect-ratio:1;mix-blend-mode:normal;object-fit:contain;border-radius:inherit}
 .tool-zoom svg {position:absolute;bottom:4px;right:4px}
 .tool-review {position:sticky;top:var(--header-size);z-index:3;background:var(--paper)}
 .piece-studio[data-active=price] #price-tools :is(button,input,a),.piece-studio[data-active=design] #design-tools :is(input,button,select,summary,a) {scroll-margin-top:104px}
@@ -48,11 +48,11 @@
 }
 .purity-picker > div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .purity-picker button {
-  padding:12px 1px 11px;font:590 .94rem/1.3 var(--sans);background:var(--paper);border-radius:14px;
+  padding:12px 1px 11px;font:590 .94rem/1.3 var(--sans);background:var(--paper);border-radius:8px;
   border:1px solid var(--line);color:var(--ink);letter-spacing:-.012em;overflow-wrap:normal
 }
 .purity-picker button small {display:block;margin-top:3px;font:495 .8rem/1.4 var(--sans);letter-spacing:-.025em}
-.purity-picker [aria-pressed=true] {color:var(--garnet);border-color:var(--wine);background:#f6ecfa;box-shadow:inset 0 0 0 .5px var(--wine)}
+.purity-picker [aria-pressed=true] {color:var(--garnet);border-color:var(--wine);background:#faead2;box-shadow:inset 0 0 0 .5px var(--wine)}
 .product-info .purity-note {font-size:.8rem;line-height:1.53;margin:9px 0 21px;color:var(--muted)}
 .piece-budget {margin:0}
 .limit-entry {
@@ -77,12 +77,28 @@
 .piece-studio .finish-heading {min-height:40px}
 .piece-studio [data-purity-name] {color:var(--muted);font-size:.84rem;font-weight:500}
 .piece-studio .ring-size-row select,.piece-studio .piece-preferences :is(input,select),.piece-studio .lettering button {border-radius:13px}
-.piece-studio .engraving-sample {border-radius:18px}
+.piece-studio .engraving-sample {border-radius:8px}
+/* Shared by the inline editor and the full design studio. */
+.engrave-field > div {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+.engrave-field [data-count] {font:450 .82rem/1.45 var(--sans);font-variant-numeric:tabular-nums}
+.engrave-field:has([aria-invalid=true]) [data-count],#inscription-error {color:#913d29;font-weight:570}
+.engrave-field #inscription[aria-invalid=true] {border-color:#913d29}
+#inscription-error:not(:empty) {display:block;margin-top:8px;font-size:.875rem;line-height:1.4}
+.engrave-field input:focus-visible {outline-offset:2px}
+.action-slot.keyboard-active + .piece-studio:has(#inscription:focus) .tool-review {position:static}
+/* With very little space above the keyboard, leave actions in the page flow. */
+@media(max-height:260px) {
+  html:has(.maker .etching),html:has(#design-tools:not([hidden]) .piece-preferences[open]) {scroll-padding-bottom:8px}
+  .maker:has(.etching) .maker-actions,
+  .product-view:has(#design-tools:not([hidden]) .piece-preferences[open]) .action-slot .product-actions {
+    position:static;padding:0;box-shadow:none;border-top:0
+  }
+}
 .piece-studio:not([data-active=design]) [data-finish-sample],.piece-studio[data-active=design] .metal-dot {display:none}
 .product-info .piece-studio[data-active=design] .metal-options .option-row [data-metal] {
   display:flex;flex-direction:column;padding:6px 4px 11px;font-weight:525;gap:2px
 }
-.piece-studio [data-finish-sample] {width:min(70%,72px);height:auto;aspect-ratio:1;mix-blend-mode:multiply;object-fit:contain}
+.piece-studio [data-finish-sample] {width:min(70%,72px);height:auto;aspect-ratio:1;mix-blend-mode:normal;object-fit:contain}
 .piece-studio[data-active=design] .metal-options {margin-bottom:8px}
 .piece-studio[data-active=design] .ring-size-row {padding-bottom:1px}
 @container (width >= 315px) {
@@ -139,7 +155,7 @@
 }
 @media(hover:hover) {
   .customise-pair button:hover {background:#fff6}
-  .purity-picker button:hover,.tool-review [data-done-tools]:hover {border-color:var(--wine);background:#f6ecfa}
+  .purity-picker button:hover,.tool-review [data-done-tools]:hover {border-color:var(--wine);background:#faead2}
   .limit-entry button:hover {background:var(--garnet)}
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -164,9 +180,9 @@
   padding:10px 3px 11px;border:1px solid var(--line);border-radius:15px;
   font:500 .795rem/1.3 var(--sans);color:var(--ink);min-width:0
 }
-.stone-requests fieldset > div [aria-pressed=true] {border-color:var(--wine);color:var(--garnet);background:#f6ecfa}
+.stone-requests fieldset > div [aria-pressed=true] {border-color:var(--wine);color:var(--garnet);background:#faead2}
 .stone-requests p {color:var(--muted);font-size:.82rem;line-height:1.5;margin:10px 0 0}
-.facet {display:block;width:39px;aspect-ratio:1;background:var(--bloom-gems) 0 0/500% 200% no-repeat;filter:drop-shadow(0 3px 3px #3b215028)}
+.facet {display:block;width:39px;aspect-ratio:1;background:var(--bloom-gems) 0 0/500% 200% no-repeat;filter:drop-shadow(0 3px 3px #50311b28)}
 .facet-1 {background-position:25% 0}
 .facet-2 {background-position:50% 0}
 .facet-3 {background-position:75% 0}
@@ -190,7 +206,7 @@
 }
 
 /* A quiet background for real catalogue photos. The material line follows the selection. */
-.product-view .gallery__stage {background:radial-gradient(ellipse at 53% 46%,#fff9f1 0%,transparent 71%),linear-gradient(119deg,#f2e9f5,#fbebdf)}
+.product-view .gallery__stage {background:radial-gradient(ellipse at 53% 46%,#fff9f1 0%,transparent 71%),linear-gradient(119deg,#f8ebd8,#fcebd9)}
 .product-view .gallery-thumb[aria-pressed=true] {background:#fbefdd;border-color:var(--wine)}
 .product-view .gallery__stage [data-photo-step] {display:none}
 .product-lead .piece-composition {
@@ -200,7 +216,7 @@
 @media(min-width:761px) {
   .product-view .gallery__stage [data-photo-step]:not([hidden]) {
     display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);
-    height:44px;width:44px;border-radius:50%;border:1px solid #f2e4e9;background:#fffbf5df;color:var(--wine)
+    height:44px;width:44px;border-radius:50%;border:1px solid #f4e5d4;background:#fffbf5df;color:var(--wine)
   }
   .gallery__stage [data-photo-step="-1"] {left:12px}
   .gallery__stage [data-photo-step="1"] {right:12px}

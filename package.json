@@ -1,12 +1,12 @@
 {
-  "name": "mycarat-bloom-theme",
-  "version": "0.4.0",
+  "name": "mycarat-golden-hour-glow",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.cjs",
     "preview": "node scripts/preview.cjs",
-    "test": "node tests/quotes.mjs && node tests/discovery.cjs && node tests/customise.cjs && node tests/product-tools.cjs && node tests/journeys.cjs && node tests/services.cjs && node tests/presentation.cjs && node tests/routes.cjs",
+    "test": "node tests/quotes.mjs && node tests/golden-hour.cjs && node tests/photo-flow.cjs && node tests/theme-editor.cjs && node tests/routes.cjs && node tests/discovery.cjs && node tests/discover-flow.cjs && node tests/customise.cjs && node tests/product-tools.cjs && node tests/estimate-flow.cjs && node tests/journeys.cjs && node tests/checkout-fit.cjs && node tests/services.cjs && node tests/studio-flow.cjs && node tests/value-flow.cjs && node tests/presentation.cjs",
     "check": "shopify theme check",
     "test:shop": "node tests/journeys.cjs"
   },

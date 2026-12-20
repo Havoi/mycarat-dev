@@ -25,7 +25,7 @@ async function render(name = 'index',overrides = {}) {
   if (!/^[\w.-]+$/.test(name)) throw new Error('Invalid template')
   const template = name==='404' ? {order:[]} : JSON.parse(read('templates/' + name + '.json').replace(/^\s*\/\*[\s\S]*?\*\//,''))
   const settings = JSON.parse(read('config/settings_schema.json')).reduce((acc,s)=>({...acc,...settingsOf(s)}),{})
-  const ctx = {settings, shop:{name:'My Carat'},routes, request:{page_type:name.split('.')[0],locale:{iso_code:'en-IN'}},
+  const ctx = {settings, template:{suffix:name.split('.')[1]}, shop:{name:'My Carat'},routes, request:{page_type:name.split('.')[0],locale:{iso_code:'en-IN'}},
     page_title:'My Carat',canonical_url:'http://localhost/',page:{title:'About our jewellery',content:'<p>About My Carat</p>',handle:'about'},
     ...overrides}
   let content_for_layout = name==='404' ? await l.parseAndRender(read('templates/404.liquid'),ctx) : ''
@@ -64,7 +64,7 @@ function serve() {
       } else if (pathname.startsWith('/products/')) {
         name = 'product'
         context.product = {title:'Floral diamond ring',handle:pathname.split('/').pop(),price:3890200,description:'A ring inspired by spring.',available:true,
-          featured_image:{src:'/assets/bloom-portrait.webp'},media:[]}
+          featured_image:{src:'/assets/glow-mobile.webp'},media:[]}
       } else if (pathname === '/collections') {
         name = 'list-collections'
         context.collections = []
@@ -87,5 +87,5 @@ function serve() {
 module.exports = {serve,render}
 if (require.main === module) {
   const port = Number(process.env.PORT || 4391)
-  serve().listen(port,'127.0.0.1',()=>console.log('My Carat Bloom on http://127.0.0.1:'+port))
+  serve().listen(port,'127.0.0.1',()=>console.log('Golden Hour Glow on http://127.0.0.1:'+port))
 }

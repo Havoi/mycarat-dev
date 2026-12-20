@@ -1,23 +1,30 @@
 import {gradeNames,quoteFor,originName} from './pricing.js'
 
 export const purityChoices=['9 KT','14 KT','18 KT','22 KT']
+export const validBudget = amount => Number.isSafeInteger(amount) && amount > 0 && amount <= 99999999
 
 // Keep the same design and finish. Prefer changing one choice over several,
 // then choose the estimate nearest the target without exceeding it.
 export function budgetSuggestion(product,selection,cap) {
-  if (!Number.isSafeInteger(cap)||cap<=0) return null
-  const {preferences={},origin} = selection
+  if (!validBudget(cap)) return null
+  const {preferences={}} = selection
   const quote = quoteFor(product,selection)
   if(!quote.total) return null
+  const budget=String(cap)
+  const current=quote.total<=cap ? {next:{...selection,preferences:{...preferences,budget}},amount:quote.total,changes:0} : null
+  if (current && (!quote.tier || !quote.detail)) return current
   const purity = preferences.purity || '18 KT'
   const grade = preferences.grade || 'Classic'
-  const origins = product.material==='gold'?['']:['lab','natural']
+  const origin = product.material==='gold'?'':selection.origin||'lab'
+  const origins = current || product.material==='gold' ? [origin] : ['lab','natural']
   const purities = quote.detail?purityChoices:[purity]
   const tiers = product.material==='gold'?['Classic']:gradeNames
-  let best
+  const matches=[]
   for (const from of origins) for (const kt of purities) for (const tier of tiers) {
-    const options = {...preferences,grade:tier,purity:kt}
-    if (gradeNames.indexOf(tier)>gradeNames.indexOf(grade) || parseInt(kt)>parseInt(purity)) continue
+    if (gradeNames.indexOf(tier)>gradeNames.indexOf(grade)) continue
+    // If the current price fits, only look for a higher-purity alternative.
+    if (current ? parseInt(kt)<=parseInt(purity) : parseInt(kt)>parseInt(purity)) continue
+    const options = {...preferences,grade:tier,purity:kt,budget}
     if (tier==='Classic') delete options.grade
     if (kt==='18 KT') delete options.purity
     if (tier!==grade || from!==origin) delete options.manual
@@ -25,11 +32,17 @@ export function budgetSuggestion(product,selection,cap) {
     const amount = quoteFor(product,next).total
     if (!amount || amount>cap) continue
     const changes = Number(from!==origin)+Number(tier!==grade)+Number(kt!==purity)
-    if (!best || changes<best.changes || (changes===best.changes&&amount>best.amount)) {
-      best={next,amount,changes}
-    }
+    matches.push({next,amount,changes})
   }
-  return best || null
+  const best=current || matches.sort((a,b)=>a.changes-b.changes || b.amount-a.amount)[0]
+  if (!best) return null
+  // Offer a single trade-off at the same origin. Prefer the highest purity
+  // that fits, then the highest available grade at that purity.
+  const ktOf = match => parseInt(match.next.preferences.purity || '18 KT')
+  const gradeOf = match => gradeNames.indexOf(match.next.preferences.grade || 'Classic')
+  const alternative=matches.filter(m=>m.next.origin===(best.next.origin||'lab') && ktOf(m)>ktOf(best))
+    .sort((a,b)=>ktOf(b)-ktOf(a) || gradeOf(b)-gradeOf(a))[0]
+  return alternative && gradeOf(alternative)<gradeOf(best) ? {...best,alternative} : best
 }
 
 export function budgetChanges(piece,selection,next) {

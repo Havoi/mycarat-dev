@@ -16,7 +16,8 @@ mobile(async ({page,ring,visit,click}) => {
     if (target.endsWith(ring)) assert.equal(source,'piece')
     if (target==='/search?q=halo') assert.equal(await page.inputValue('#collection-query'),'halo')
     if (target==='/pages/our-story'||target.endsWith('extra-design')) assert.equal(source,'native')
-    if (target==='/pages/bloom') assert.equal(source,'entrance')
+    if (target==='/pages/bloom'||target==='/pages/golden-hour') assert.equal(source,'entrance')
+    if (target==='/pages/requests') assert.equal(source,'requests')
     if (target==='/pages/wallet') assert.equal(source,'wallet')
     if (target==='/collections/rings') assert.equal(source,'table')
   }
@@ -24,7 +25,7 @@ mobile(async ({page,ring,visit,click}) => {
   await click('.wordmark')
   await page.waitForSelector('.campaign')
   await visit('pages/bloom')
-  await click('.story-muse a')
+  await click('.story-portrait a')
   await page.waitForSelector('.table-view')
   console.log(targets.length+' alternate page templates and direct Shopify routes verified')
 })

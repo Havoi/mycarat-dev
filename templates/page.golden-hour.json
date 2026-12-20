@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "bloom": {
+      "type": "mycarat-bloom",
+      "settings": {}
+    }
+  },
+  "order": [
+    "bloom"
+  ]
+}

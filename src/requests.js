@@ -1,4 +1,5 @@
 import {asset} from './catalogue.js'
+import {mailDraft, whatsappDraft} from './contact.js'
 import {icon, escapeHTML as esc, href, breadcrumbs, downloadText} from './view.js'
 
 // A preview inbox. Text remains in this tab. Files are never copied to storage.
@@ -47,6 +48,32 @@ export function previewRequestAction(action) {
   </div>`
 }
 
+// Only the reviewed text goes into a draft. Never attach a local photo or preview ID.
+export function contactDrafts(kind,text) {
+  const subject=kinds[kind].title+' enquiry'
+  return `<div class="request-drafts">
+    <p class="reward-note">Open a draft to contact the boutique. Attach any photos or documents in your app before you send it.</p>
+    <div class="service-inline">
+      <a class="text-link" href="${esc(whatsappDraft(text))}" target="_blank" rel="noopener noreferrer">Open WhatsApp draft</a>
+      <a class="text-link" href="${esc(mailDraft(subject,text))}">Open email draft</a>
+    </div>
+  </div>`
+}
+
+const reminders={
+  valuation:[
+    'Keep the invoice, certificates and a clear photo ready. Confirm pickup or a boutique visit with the jeweller.',
+    'Ask for the net gold weight, purity, rate and fees in writing. Confirm which stones to return, value or reuse.',
+    'Compare the appraisal with your estimate. Agree on stone removal, setting charges and the final credit before melting.',
+    'This preview has not issued credit or authorised any work. Confirm the valuation directly with the boutique.',
+  ],
+  care:[
+    'Keep your invoice handy. Ask the boutique to confirm eligibility and insured pickup before sending your piece.',
+    'Check the proposed work or refund, any charges and the expected date with the boutique.',
+    'This preview has not booked a collection. Keep the boutique’s confirmation and pickup receipt.',
+  ],
+}
+
 export function mountRequests(container,route) {
   const list=requests()
   const row=list.find(r=>r.id===route.params.get('ref'))
@@ -85,15 +112,16 @@ export function mountRequests(container,route) {
       <section class="delivery-tracker"><h2>${steps[row.stage]}</h2><p>${esc(date(row.created))} · Sample progress</p>
         <ol>${steps.map((step,index)=>`<li class="${index<=row.stage?'reached':''}" ${index===row.stage?'aria-current="step"':''}>
           <span>${index<=row.stage?icon('tick',14):''}</span><strong>${step}</strong></li>`).join('')}</ol>
-        ${isReview?`<img class="review-art" width="380" height="210" src="${asset('bloom-design.webp')}" alt="Example flower ring sketch and setting">
+        ${isReview?`<img class="review-art" width="380" height="210" src="${asset('glow-design.webp')}" alt="Gold flower ring beside its design sketch">
           <p>Example artwork for trying the approval step. Your jeweller will supply the actual rendering.</p>
           <details class="revision-box"><summary>Request a change</summary><label>What would you like to adjust?<textarea rows="3" maxlength="500"></textarea></label><button class="link-button" type="button" data-revise>Save change request</button></details>`:''}
-        ${row.kind==='valuation'&&row.stage===2?'<p>Review your saved estimate alongside the appraisal before accepting. This preview does not issue credit.</p>':''}
+        ${reminders[row.kind]?`<p data-request-reminder>${reminders[row.kind][row.stage]}</p>`:''}
         ${!isFinal?`<button class="button" type="button" data-next-stage>${nextLabel} ${icon('right',16)}</button>`:
           '<a class="button" href="#/requests">All requests</a>'}
       </section>
       <section class="member-section request-brief"><h2>Request details</h2>
         <p>${esc(row.text)}</p>
+        ${reminders[row.kind]?contactDrafts(row.kind,row.text):''}
         <div class="brief-actions"><button type="button" class="link-button" data-download-request>Download copy</button>
         <button type="button" class="link-button" data-remove-request>Remove</button></div>
         <div class="delete-request" hidden><p>Remove this preview request from this tab?</p>

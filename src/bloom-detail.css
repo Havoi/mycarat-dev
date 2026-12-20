@@ -1,5 +1,4 @@
-/* Bloom keeps its original campaign face. Newsreader carries longer
-   names in the catalogue and Jakarta gives labels a clearer silhouette. */
+/* Newsreader for product names, prices and personalisation tools. */
 @font-face {
   font-family:Newsreader;
   src:url(./newsreader-normal.woff2) format("woff2");
@@ -10,14 +9,9 @@
   src:url(./newsreader-italic.woff2) format("woff2");
   font-style:italic;font-weight:200 800;font-display:swap
 }
-@font-face {
-  font-family:"Plus Jakarta Sans";
-  src:url(./plus-jakarta-sans-normal.woff2) format("woff2");
-  font-style:normal;font-weight:200 800;font-display:swap
-}
 :root {
   --reading:Newsreader,Georgia,serif;
-  --sans:"Plus Jakarta Sans","DM Sans",system-ui,sans-serif;
+  --sans:"DM Sans",system-ui,sans-serif;
   --serif:var(--reading);
 }
 body {font-kerning:normal}
@@ -27,12 +21,12 @@ body {font-kerning:normal}
 .site-header,.tab-bar,.campaign {font-family:var(--sans)}
 .button {font-weight:600;letter-spacing:-.012em}
 .atelier-links a[href="#/consult"] img {object-position:50% 0%}
-.atelier-links a[href="#/consult"] span {background:linear-gradient(0deg,#271627c9,transparent)}
+.atelier-links a[href="#/consult"] span {background:linear-gradient(0deg,#2c1a09c9,transparent)}
 
 /* Keep the heart inside the curve, including worn photos. Its tap area
    is larger than the visible disc. */
-.piece-card__image,.jewel-card .card-tools {border-radius:24px 24px 12px 12px}
-.jewel-card .piece-card__image {background:linear-gradient(145deg,#f6eef2,#f9f1ec)}
+.piece-card__image,.jewel-card .card-tools {border-radius:8px}
+.jewel-card .piece-card__image {background:linear-gradient(145deg,#f5e7d8,#fff7eb)}
 .jewel-card .card-tools {padding:3px}
 .jewel-card .card-tools .card-heart {width:44px;height:44px;top:1px;right:1px}
 .jewel-card .card-tools .card-open {width:42px;height:42px}
@@ -40,13 +34,12 @@ body {font-kerning:normal}
 .jewel-card:has(.on-model) .card-tools .card-heart .icon,
 .jewel-card .card-tools .card-open .icon {
   width:31px;height:31px;padding:6px;border-radius:50%;background:#fffdfbee;
-  box-shadow:0 1px 4px #47243e09
+  box-shadow:0 1px 4px #472d1a09
 }
 .jewel-card .card-tools .card-open .icon {padding:7px}
-.jewel-card .card-tools .card-heart[aria-pressed=true] .icon {background:#fffafd;color:var(--wine)}
+.jewel-card .card-tools .card-heart[aria-pressed=true] .icon {background:#fff9f0;color:var(--wine)}
 .jewel-card .card-tools .card-colours button {width:clamp(28px,7.7vw,36px);height:42px}
 .card-colours [aria-pressed=true] span {outline:1px solid var(--wine);outline-offset:1px}
-.jewel-card:has(.on-model) .card-colours::before {background:#fffdfbee;border-radius:22px;inset:6px 0}
 @media(max-width:600px) {
   /* Leave a little more room below the jewellery for the finish row. */
   .piece-card__image,.jewel-card .card-tools {aspect-ratio:.96}
@@ -54,7 +47,6 @@ body {font-kerning:normal}
   .tray .piece-grid {row-gap:20px}
   .piece-card__image img:not(.on-model) {object-position:50% 0}
   .jewel-card .card-tools .card-colours button {height:38px}
-  .jewel-card:has(.on-model) .card-colours::before {inset:4px 0}
 }
 @media(max-width:359px) {
   .jewel-card .card-tools {padding:2px}
@@ -62,7 +54,6 @@ body {font-kerning:normal}
   .card-colours .metal-dot {width:20px;height:20px}
 }
 @media(min-width:760px) {
-  .piece-card__image,.jewel-card .card-tools {border-radius:32px 32px 16px 16px}
   .jewel-card .card-tools {padding:6px}
   .jewel-card .card-tools .card-heart {top:6px;right:6px}
 }
@@ -71,7 +62,7 @@ body {font-kerning:normal}
 }
 .jewel-card .piece-card__info {display:grid;justify-items:center;text-align:center;gap:5px;padding-top:13px}
 .piece-card .piece-card__info h3 {
-  font:500 clamp(1.055rem,1.46vw,1.34rem)/1.19 var(--reading);letter-spacing:-.024em;
+  font:400 clamp(1.05rem,1.49vw,1.36rem)/1.2 var(--display);letter-spacing:-.032em;
   text-wrap:balance;overflow-wrap:anywhere
 }
 .piece-card__amount {display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:3px 7px}
@@ -84,11 +75,11 @@ body {font-kerning:normal}
 }
 
 /* Product options and purchase controls. Desktop actions stay beside the quote. */
-.product-lead h1 {font:470 clamp(1.85rem,3.36vw,3.32rem)/1.095 var(--reading);letter-spacing:-.033em;color:var(--ink);text-wrap:balance}
-.product-info .piece-options .option-row button,.quick-info .piece-options .option-row button {border-radius:14px}
+.product-lead h1 {font:400 clamp(1.85rem,3.28vw,3.2rem)/1.09 var(--display);letter-spacing:-.048em;color:var(--ink);text-wrap:balance}
+.product-info .piece-options .option-row button,.quick-info .piece-options .option-row button {border-radius:8px}
 .product-info .origin-options .option-row button {gap:5px;padding-block:11px}
 .product-info .origin-options button strong {font:570 clamp(1.1rem,2.1vw,1.45rem)/1.16 var(--sans);letter-spacing:-.038em}
-.product-info .origin-options .option-row button[aria-pressed=true] {background:#f6ecfa;color:var(--garnet);border-color:var(--wine)}
+.product-info .origin-options .option-row button[aria-pressed=true] {background:#faead2;color:var(--garnet);border-color:var(--wine)}
 .gallery-thumb {overflow:hidden}
 .gallery__choices .gallery-thumb img {border-radius:inherit}
 .product-info .grade-trigger {margin-top:16px}
@@ -104,7 +95,7 @@ body {font-kerning:normal}
 }
 .product-info .grade-trigger span,.product-info .piece-options legend,.ring-size-row label {font-size:.93rem;font-weight:570;letter-spacing:-.012em}
 .product-info .metal-options .option-row button,.quick-info .metal-options .option-row button {display:flex;gap:5px;align-items:center;min-height:50px;font-size:.8rem}
-.product-info .metal-options .option-row button[aria-pressed=true],.quick-info .metal-options .option-row button[aria-pressed=true] {background:#f6ecfa;box-shadow:none}
+.product-info .metal-options .option-row button[aria-pressed=true],.quick-info .metal-options .option-row button[aria-pressed=true] {background:#faead2;box-shadow:none}
 .product-info .quote-strip {line-height:1.42}
 .product-info .quote-strip .link-button {font-size:.845rem;font-weight:600}
 .action-slot {min-height:52px;margin:5px 0 0}
@@ -126,13 +117,13 @@ body {font-kerning:normal}
   /* A single dock respects the phone safe area and never covers the
      final control on the page. Inline placement uses it after scrolling. */
   :root:not([data-purchase-position=inline]) .action-slot {min-height:0;margin:0}
-  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(204px,31svh,392px)}
+  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(196px,36.8svh,420px)}
   :root:not([data-purchase-position=inline]) .action-slot .product-actions,
   .action-slot.past .product-actions {
     position:fixed;z-index:26;inset:auto 0 0;
     padding:12px max(var(--edge),calc((100% - 510px)/2)) max(22px,calc(env(safe-area-inset-bottom,0px) + 10px));
-    background:var(--paper);border-top:1px solid #eadde4;
-    box-shadow:0 -5px 18px #3e173807
+    background:var(--paper);border-top:1px solid #ebd8c0;
+    box-shadow:0 -5px 18px #3e201407
   }
   :root:not([data-purchase-position=inline]) .action-slot.keyboard-active .product-actions,
   .action-slot.keyboard-active.past .product-actions {display:none}
@@ -148,11 +139,8 @@ body {font-kerning:normal}
   .product-info .product-actions .button {padding:8px 5px}
   .product-info .metal-options .option-row button,.quick-info .metal-options .option-row button {flex-direction:column;gap:4px;font-size:.75rem}
 }
-@media(max-height:790px) and (max-width:760px) {
-  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(166px,100svh - 545px,31svh)}
-}
 @media(max-height:720px) and (max-width:760px) {
-  :root:not([data-purchase-position=inline]) .gallery__slide img,.gallery__slide img {height:clamp(131px,100svh - 479px,29svh)}
+  .gallery__slide img {height:clamp(190px,35svh,251px)}
   .gallery-thumb {width:44px}
   .product-layout {row-gap:6px}
   .product-lead h1 {font-size:clamp(1.55rem,6.9vw,1.68rem)}
@@ -160,7 +148,7 @@ body {font-kerning:normal}
   .product-info .quote-strip,.product-info .quote-strip .link-button {min-height:38px}
 }
 @media(max-height:597px) and (max-width:760px) {
-  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(139px,25svh,150px)}
+  :root:not([data-purchase-position=inline]) .gallery__slide img {height:clamp(166px,100svh - 368px,36.8svh)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .action-slot.past .product-actions {animation:purchase-in .23s var(--ease)}
@@ -168,9 +156,9 @@ body {font-kerning:normal}
 }
 
 /* The material grid uses the same studio lighting as the finish controls. */
-.material-object {display:grid;place-items:center;aspect-ratio:1.45;background:radial-gradient(ellipse at 36% 22%,#fffbfa,#f6ebf0);border-radius:24px 24px 12px 12px}
+.material-object {display:grid;place-items:center;aspect-ratio:1.45;background:radial-gradient(ellipse at 36% 22%,#fffbf3,#f7ead8);border-radius:8px}
 .material-object .bloom-object {width:62%;filter:drop-shadow(0 8px 6px #5d2f1825)}
-.material-grid a:nth-child(2n) .material-object {background:linear-gradient(135deg,#f6eefa,#fff0e8)}
+.material-grid a:nth-child(2n) .material-object {background:linear-gradient(135deg,#f7ead7,#fff4e5)}
 .material-grid a>span:not(.bloom-object) {font:480 clamp(1.1rem,1.9vw,1.5rem)/1.23 var(--reading);letter-spacing:-.024em}
 .maker-support a.text-link {font-size:.9rem;font-weight:560}
 .maker-left h2,.studio-starters .starter-pieces span,.quick-info h2 {font-family:var(--reading);font-weight:490;letter-spacing:-.028em;text-wrap:balance}

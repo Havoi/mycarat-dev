@@ -1,8 +1,9 @@
 import {icon, breadcrumbs, escapeHTML as esc, href, money, sheet, downloadText} from './view.js'
 import {profile,profileKey,savedPieces, readEstimates, removeEstimate, rememberPreferences, recentPieces, clearRecentPieces} from './preferences.js'
-import {quoteFor, catalogueDate, originName} from './pricing.js'
+import {hasDiamonds, quoteFor, catalogueDate, originName} from './pricing.js'
 import {choicesFor} from './personalise.js'
 import {requests} from './requests.js'
+import {linkConsultation} from './services.js'
 import {orderCount, addToBag, rewardsBalance} from './commerce.js'
 import {mailDraft, whatsappDraft} from './contact.js'
 
@@ -15,10 +16,11 @@ const quotePath=(p,q)=>href('#/piece/'+p.id,attrs(q))
 function compareQuotes(container,entries,example=false){
   const options=entries.map(({p,q})=>{
     const estimate=quoteFor(p,q)
-    const grade=p.material==='gold'?'':q.preferences.manual||q.preferences.grade||'Classic'
-    const origin=p.material==='gold'?'':originName(q.origin,p)
+    const diamonds=hasDiamonds(p,q.preferences)
+    const grade=diamonds?q.preferences.manual||q.preferences.grade||'Classic':''
+    const origin=diamonds?originName(q.origin,p):''
     const metal=p.finishes.find(f=>f.id===q.metal)
-    const label=[money(estimate.total),grade,origin,metal.label,p.name,q.preferences.size,q.preferences.engraving].filter(Boolean).join(' · ')
+    const label=[money(estimate.total),estimate.basis==='preview'?'Preview estimate':'',grade,origin,metal.label,p.name,q.preferences.size,q.preferences.engraving].filter(Boolean).join(' · ')
     return {p,q,grade,estimate,origin,metal,label}
   })
   const pair=[0,1]
@@ -35,7 +37,8 @@ function compareQuotes(container,entries,example=false){
     const [a,b]=two.map(r=>r.estimate.total)
     const note=a===null||b===null?'Ask the jeweller for an updated quote.':a===b?'Both estimates are the same.':money(Math.abs(a-b))+' difference'
     const rows=[
-      ['Estimated total',item=>money(item.estimate.total)],
+      ['Estimated total',item=>money(item.estimate.total)+(item.estimate.basis==='preview'?' · Preview, subject to confirmation':'')],
+      ['Budget',item=>item.q.preferences.budget?money(item.q.preferences.budget):''],
       ['Gold colour',item=>item.metal.label],
       ['Gold purity',item=>item.q.preferences.purity || (item.estimate.detail?.kt?item.estimate.detail.kt+' KT':'As pictured')],
       ['Diamond origin',item=>item.origin],
@@ -85,10 +88,12 @@ function library(container,products,notify,example=false){
       <a class="panel-piece" href="${esc(quotePath(p,q))}"><img src="${finish.images[0].src}" width="96" height="96" alt="">
       <div><h2>${esc(p.name)}</h2><p>${esc(choicesFor(p,q))}</p></div></a>
       <p class="quote-figure">${money(quote.total)} <a class="text-link" data-estimate="${q.time}" href="${esc(href('#/piece/'+p.id,{...attrs(q),panel:'quote'}))}">Open quote ${icon('right',15)}</a></p>
+      ${quote.basis==='preview'?'<p class="small-print">Preview estimate. A jeweller needs to confirm the price.</p>':''}
       ${q.total!==quote.total?`<p class="small-print">Originally saved at ${money(q.total)}</p>`:''}
       <div class="pair-actions">
         <a class="button button--outline" href="${esc(quotePath(p,q))}">Edit design</a>
-        <button type="button" class="button" data-quote-bag="${q.time}">Add to bag</button>
+        ${quote.total===null?`<a class="button" href="${esc(href('#/consult',{piece:p.id,...attrs(q),reason:'quote'}))}">Request a quote</a>`:
+          `<button type="button" class="button" data-quote-bag="${q.time}">Add to bag</button>`}
       </div>
     </article>`
   }
@@ -141,32 +146,42 @@ let draftCache
 export function briefs() {
   try{
     const data=draftCache||JSON.parse(sessionStorage.getItem(briefKey)||'[]')
-    return Array.isArray(data)?data.filter(b=>typeof b.text==='string'&&Number.isSafeInteger(b.id)):[]
+    return Array.isArray(data)?data.filter(b=>typeof b?.text==='string'&&typeof b.title==='string'&&Number.isSafeInteger(b.id)).slice(0,20):[]
   }catch{return []}
 }
-export function saveBrief(title,text,path) {
-  const list=[{title,text,path,id:Date.now()},...briefs().filter(b=>b.text!==text)].slice(0,20)
-  storeBriefs(list)
+export function saveBrief(title,text,{id,page,draft}={}) {
+  const records=briefs()
+  const previous=records.find(row=>id===undefined?row.text===text:row.id===id)
+  let key=previous?.id ?? Date.now()
+  if(!previous)while(records.some(row=>row.id===key))key++
+  const row={id:key,title,text,page,draft,updated:Date.now()}
+  storeBriefs([row,...records.filter(item=>item.id!==key)].slice(0,20))
+  return key
 }
 function storeBriefs(list) {
   try{sessionStorage.setItem(briefKey,JSON.stringify(list));draftCache=null}catch{draftCache=list}
 }
-function studioTracker(container) {
+function studioTracker(container,notify) {
   const records=briefs()
+  const editLink=row=>row.draft && ['consult','custom'].includes(row.page)
+    ? `<a class="text-link" href="#/${row.page}?brief=${row.id}" data-edit-brief="${row.id}">Edit brief</a>`
+    : `<button type="button" class="link-button" data-edit-text="${row.id}">Edit brief</button>`
   container.innerHTML=`<div class="shell member-page">
     ${accountTrail('Design requests')}
     <div class="member-lead"><h1>Design requests</h1><p>Revisit a brief from this tab or check an existing commission with My Carat.</p></div>
     <div class="member-grid">
-      <section class="member-section"><h2>Your briefs</h2>
-        ${records.length?`<p>Prepared here. Files must be attached separately when you send a brief.</p>
-        ${records.map(row=>`<details class="brief">
-          <summary>${esc(row.title)}<small>${new Date(row.id).toLocaleDateString('en-IN')}</small></summary>
-          <p>${esc(row.text)}</p>
+      <section class="member-section"><h2 tabindex="-1">Your briefs</h2>
+        ${records.length?`<p>Saved in this tab. Attach photos or PDFs separately when you share a brief.</p>
+        ${records.map(row=>`<details class="brief" data-brief="${row.id}">
+          <summary>${esc(row.title)}<small>${new Date(row.updated||row.id).toLocaleDateString('en-IN')}</small></summary>
+          <a class="button button--outline" data-discuss-brief="${row.id}">${icon('calendar',18)} Discuss this brief</a>
           <div class="brief-actions">
-          <button class="link-button" data-keep-file="${row.id}">Download</button>
+          ${editLink(row)}
+          <button type="button" class="link-button" data-keep-file="${row.id}">Download</button>
           <a class="text-link" href="${esc(whatsappDraft(row.text))}" target="_blank" rel="noopener noreferrer">WhatsApp draft</a>
           <a class="text-link" href="${esc(mailDraft(row.title,row.text))}">Email draft</a>
-          <button class="link-button" data-delete-brief="${row.id}">Remove</button></div></details>`).join('')}`:`<p>Save a brief from the review screen to see it here.</p>`}
+          <button type="button" class="link-button" data-delete-brief="${row.id}">Remove</button></div>
+          <p>${esc(row.text)}</p></details>`).join('')}`:`<p>Save a brief from the review screen to see it here.</p>`}
           ${entry('#/custom','Start a new design','Use an idea, a sketch or a reference','pen')}
           ${entry('#/consult','Consult a jeweller','Discuss a design or ask for a quote','chat')}
       </section>
@@ -175,13 +190,58 @@ function studioTracker(container) {
         ${toMerchant('bespoke-tracker','Track a bespoke order','button')}
       </section>
     </div></div>`
+  for(const row of records) {
+    const link=container.querySelector(`[data-discuss-brief="${row.id}"]`)
+    linkConsultation(link,row.title,row.text)
+  }
+  function showBrief(id) {
+    studioTracker(container,notify)
+    const details=container.querySelector(`[data-brief="${id}"]`)
+    if(details)details.open=true
+    const target=details?.querySelector('summary')||container.querySelector('.member-section h2')
+    target.focus()
+  }
+  // Older briefs only have the finished text. Keep all of it editable.
+  container.querySelectorAll('[data-edit-text]').forEach(button=>button.onclick=()=>{
+    const row=records.find(item=>item.id===+button.dataset.editText)
+    const dialog=sheet(container,'Edit brief','brief-editor',`<form class="service-form">
+      <label>Brief text<textarea rows="10" required>${esc(row.text)}</textarea></label>
+      <button class="button" type="submit">Update brief</button></form>`)
+    const field=dialog.querySelector('textarea')
+    field.focus()
+    field.oninput=()=>field.setCustomValidity('')
+    dialog.querySelector('form').onsubmit=event=>{
+      event.preventDefault()
+      if(!field.value.trim()){
+        field.setCustomValidity('Enter your brief.')
+        field.reportValidity()
+        return
+      }
+      saveBrief(row.title,field.value.trim(),{id:row.id})
+      dialog.close()
+      showBrief(row.id)
+      notify('Brief updated.')
+    }
+  })
   container.querySelectorAll('[data-keep-file]').forEach(b=>b.onclick=()=>{
     const item=records.find(r=>r.id===+b.dataset.keepFile)
     if(item)downloadText('my-carat-brief-'+item.id+'.txt',item.text)
   })
   container.querySelectorAll('[data-delete-brief]').forEach(b=>b.onclick=()=>{
-    storeBriefs(briefs().filter(r=>r.id!==+b.dataset.deleteBrief))
-    studioTracker(container)
+    const index=records.findIndex(row=>row.id===+b.dataset.deleteBrief)
+    const [removed]=records.splice(index,1)
+    storeBriefs(records)
+    studioTracker(container,notify)
+    const summaries=container.querySelectorAll('.brief summary')
+    const next=summaries[index]||summaries[index-1]||container.querySelector('.member-section h2')
+    next.focus()
+    notify('Brief removed.',()=>{
+      const current=briefs()
+      current.splice(index,0,removed)
+      storeBriefs(current)
+      showBrief(removed.id)
+      notify('Brief restored.')
+    })
   })
 }
 
@@ -251,7 +311,7 @@ function profilePage(container){
 export function mountAccount(container,{products,route,notify}) {
   if (route.path==='#/quotes')return library(container,products,notify,route.params.get('example')==='grades')
   const section=route.params.get('section')
-  if(section==='designs')return studioTracker(container)
+  if(section==='designs')return studioTracker(container,notify)
   if(section==='orders')return accountOrders(container)
   if(section==='profile')return profilePage(container)
   const quoteCount=readEstimates().length, saved=savedPieces().length
@@ -264,11 +324,11 @@ export function mountAccount(container,{products,route,notify}) {
       <div>
         <div class="member-card">
           <div>${icon('wallet',23)}<h2>GoldBack wallet</h2></div>
-          <span class="bloom-object bloom-coins" aria-hidden="true"></span>
           <p><strong>${money(rewardsBalance().available)}</strong> available · Preview</p>
-          <div><a class="button" href="#/wallet?from=account">Open wallet ${icon('arrow',18)}</a> <a href="#/services/goldback" class="text-link">How it works</a></div>
+          <div><a class="button" href="#/wallet?from=account">Open wallet ${icon('arrow',18)}</a></div>
         </div>
         <nav class="member-links" aria-label="Your selections">
+          ${entry('#/services/goldback','GoldBack membership','View your level and estimate rewards','wallet')}
           ${entry('#/quotes','Saved quotes',quoteCount?quoteCount+' estimates in this browser':'Compare grades and designs','ticket')}
           ${entry('#/shortlist','Shortlist',saved?saved+' saved in this browser':'Keep the pieces you love','heart')}
           ${entry('#/account?section=profile','Profile & preferences','Ring size, metal, addresses and updates','user')}

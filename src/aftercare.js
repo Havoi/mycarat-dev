@@ -1,14 +1,29 @@
 import {breadcrumbs,escapeHTML as esc,href,icon} from './view.js'
 import {deliveredPieces} from './commerce.js'
-import {previewRequestAction,startTracking} from './requests.js'
+import {contactDrafts,previewRequestAction,startTracking} from './requests.js'
 
 // Restore the draft when the shopper returns from a guide in the same tab.
 const drafts = new Map()
-const options=[
-  ['resize','Resizing','Tell us how it fits','For example, my ring feels loose. I would like to try a smaller size.','Check your size','#/services/guide'],
-  ['repair','Repair','What needs attention?','For example, the clasp on my bracelet no longer closes.','Read the care guide','#/journal?read=care'],
-  ['returns','Return','What would you like to return?','For example, I received the wrong finish and kept the original packaging.','Check the return policy','#/care?topic=returns'],
-]
+const options={
+  resize:{
+    label:'Resizing',prompt:'Tell us how it fits',example:'My ring feels loose. I would like to try a smaller size.',
+    guide:'Check your size',path:'#/services/guide',
+    reminder:'Keep your invoice and current size handy. If you know the size you need, add it to your note.',
+    ask:'Can you resize this piece? Please confirm the size, cost, time needed and collection options.',
+  },
+  repair:{
+    label:'Repair',prompt:'What needs attention?',example:'The clasp on my bracelet no longer closes.',
+    guide:'Read the care guide',path:'#/journal?read=care',
+    reminder:'Keep your invoice and any loose parts safe. Take a close-up photo of the damage for the jeweller.',
+    ask:'Please confirm the repair options, cost, time needed and pickup arrangements before starting work.',
+  },
+  returns:{
+    label:'Return',prompt:'Why would you like to return it?',example:'I received the wrong finish. The piece is unworn and I have the packaging.',
+    guide:'Check the return policy',path:'#/care?topic=returns',
+    reminder:'Note the delivery date. Keep the piece unworn with its packaging, hallmark tag, invoice and certificates.',
+    ask:'Please confirm return eligibility, the last date for return, insured pickup and when I can expect a refund.',
+  },
+}
 
 export function mountAftercare(container,route,products,media) {
   const pieces=deliveredPieces(products)
@@ -19,22 +34,23 @@ export function mountAftercare(container,route,products,media) {
   let index=draft?pieces.findIndex(p=>p.id===draft.id && p.index===draft.number):pieces.findIndex(p=>p.id===orderId)
   const back=fromOrder?href('#/orders',{request:orderId}):'#/care'
   const topic=draft?.topic||route.params.get('topic')
-  let option=options.find(entry=>entry[0]===topic)||options[0]
+  let option=Object.hasOwn(options,topic)?options[topic]:options.resize
   const render=()=>`<div class="shell member-page aftercare">
     ${breadcrumbs([['Home','#/'],['Customer care','#/care'],['Aftercare']])}
     <div class="member-lead"><h1>Care for your piece</h1>
-      <p>Plan a repair, a change of size or a return. Your jeweller will confirm the options and any costs before collection.</p></div>
+      <p>Prepare a message for the jeweller. You can review it before choosing how to contact the boutique.</p></div>
     <div class="member-grid">
       <form class="member-section local-profile care-request">
         <fieldset class="care-options"><legend>What do you need?</legend>
-          ${options.map(([id,label])=>`<label><input type="radio" name="topic" value="${id}" ${option[0]===id?'checked':''}><span>${label}</span></label>`).join('')}
+          ${Object.entries(options).map(([id,choice])=>`<label><input type="radio" name="topic" value="${id}" ${option===choice?'checked':''}><span>${choice.label}</span></label>`).join('')}
         </fieldset>
         ${pieces.length?`<label>Which piece?
-          <select data-care-piece>${pieces.map((row,i)=>`<option value="${i}"${i===index?' selected':''}>${esc(row.name)} · ${esc(row.details)} · ${esc(row.id)} · Item ${row.index+1}</option>`).join('')}
+          <select data-care-piece>${pieces.map((row,i)=>`<option value="${i}"${i===index?' selected':''}>Item ${row.index+1} · ${esc(row.name)}${row.engraving?` · “${esc(row.engraving)}”`:""} · ${esc(row.details)} · ${esc(row.id)}</option>`).join('')}
           <option value="-1"${index<0?' selected':''}>Another piece</option></select></label>`:''}
         <div class="care-piece"></div>
+        <label class="care-inscription" hidden><input type="checkbox" name="includeInscription"> Include the engraving in my message</label>
         <label data-care-other>Describe the piece<input maxlength="100" placeholder="Rose gold half eternity ring" autocomplete="off"></label>
-        <label><span data-care-label></span><textarea name="notes" required maxlength="500" rows="4"></textarea></label>
+        <label><span data-care-label></span><textarea name="notes" required maxlength="500" rows="3" aria-describedby="care-reminder"></textarea></label>
         <p><a class="text-link" data-care-guide></a></p>
         <button class="button" type="submit">Review request ${icon('right',18)}</button>
       </form>
@@ -43,13 +59,14 @@ export function mountAftercare(container,route,products,media) {
         <div class="care-piece"></div>
         <p data-care-copy></p>
         <button type="button" data-care-edit class="link-button">Edit request</button>
+        <div data-care-drafts></div>
         ${previewRequestAction('Preview aftercare')}
       </section>
       <section class="member-section care-steps">
-        <img width="560" height="310" alt="" src="${esc(media.gift)}">
+        <img width="560" height="310" alt="" src="${esc(media.bench)}">
         <h2>What to have ready</h2>
-        <p>Keep your invoice and certificates nearby. A clear photo of the setting, clasp or fit will help the jeweller assess the piece.</p>
-        <p>For an existing order, check eligibility and collection details with the boutique before sending jewellery.</p>
+        <p id="care-reminder"></p>
+        <p>Wait for the boutique to confirm collection and any charges before sending jewellery.</p>
         <a class="text-link" href="#/account?section=orders">Orders &amp; delivery ${icon('right',16)}</a>
       </section>
     </div>
@@ -61,29 +78,35 @@ export function mountAftercare(container,route,products,media) {
   const select=get('[data-care-piece]')
   const input=get('[data-care-other] input')
   const notes=form.elements.notes
+  const inscription=form.elements.includeInscription
+  inscription.checked=Boolean(draft?.includeInscription)
   const review=get('.care-review')
   notes.value=draft?.notes||''
   input.value=draft?.description||''
   function remember(){
     const row=pieces[index]
-    drafts.set(key,{id:row?.id,number:row?.index,topic:option[0],notes:notes.value,description:input.value})
+    drafts.set(key,{id:row?.id,number:row?.index,topic:form.elements.topic.value,notes:notes.value,description:input.value,includeInscription:inscription.checked})
   }
   function update(){
-    index=select ? Number(select.value) : -1
+    const next=select ? Number(select.value) : -1
+    if(next!==index) inscription.checked=false
+    index=next
     const piece=pieces[index]
+    get(".care-inscription").hidden=!piece?.engraving
     get('[data-care-other]').hidden=!!piece
     input.required=!piece
     input.disabled=!!piece
     container.querySelectorAll('.care-piece').forEach(node=>{
       node.hidden=!piece
       node.innerHTML=piece?`<img src="${esc(piece.photo)}" alt="" width="82" height="82">
-        <div><strong>${esc(piece.name)}</strong><small>${esc(piece.details)}</small><small>${esc(piece.id)} · Item ${piece.index+1}</small></div>`:''
+        <div><strong>${esc(piece.name)}</strong><small>${esc(piece.details)}</small>${piece.engraving?`<small>Engraved “${esc(piece.engraving)}”</small>`:""}<small>${esc(piece.id)} · Item ${piece.index+1}</small></div>`:''
     })
-    option=options.find(entry=>entry[0]===form.elements.topic.value)||options[0]
-    get('[data-care-label]').textContent=option[2]
-    notes.placeholder=option[3]
-    get('[data-care-guide]').textContent=option[4]
-    get('[data-care-guide]').href=option[5]
+    option=options[form.elements.topic.value]
+    get('[data-care-label]').textContent=option.prompt
+    notes.placeholder=option.example
+    get('#care-reminder').textContent=option.reminder
+    get('[data-care-guide]').textContent=option.guide
+    get('[data-care-guide]').href=option.path
   }
   form.onchange=event=>{
     // Changing a text field must leave a link being tapped intact on WebKit.
@@ -96,16 +119,18 @@ export function mountAftercare(container,route,products,media) {
     const blank=[input,notes].find(el=>el.required&&!el.value.trim())
     if(blank){blank.setCustomValidity('Please add a short description.');blank.reportValidity();return}
     const row=pieces[index]
-    const detail=row?`${row.name} · ${row.details}\n${row.id} · Item ${row.index+1}`:input.value.trim()
-    const text=[option[1],detail,'',notes.value.trim()].join('\n')
-    get('[data-care-copy]').textContent=row?option[1]+'\n'+notes.value.trim():text
+    const mark=row?.engraving && inscription.checked?'\nEngraving · '+row.engraving:''
+    const detail=row?`${row.name} · ${row.details}\n${row.id} · Item ${row.index+1}${mark}`:input.value.trim()
+    const text=['Hello My Carat,','',option.label+' enquiry',detail,'',notes.value.trim(),'',option.ask].join('\n')
+    get('[data-care-copy]').textContent=text
+    get('[data-care-drafts]').innerHTML=contactDrafts('care',text)
     get('[data-preview-request]').onclick=()=>{drafts.delete(key);startTracking('care',text)}
     form.hidden=true
     review.hidden=false
     const heading=review.querySelector('h2')
     heading.tabIndex=-1
     heading.focus()
-    window.scrollTo(0,0)
+    review.scrollIntoView({block:'start'})
   }
   get('[data-care-edit]').onclick=()=>{
     review.hidden=true

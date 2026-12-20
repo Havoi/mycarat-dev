@@ -16,18 +16,26 @@ export const grades = {
 }
 export const originName = (origin, product) => product.material === 'gold' ? 'Gold' : origin === 'natural' ? 'Natural' : 'Lab-grown'
 export const priceOptions = product => snapshot[product.id] || {}
+export const hasDiamonds = (product, preferences) => product.material !== 'gold' && preferences?.stone !== 'None'
+
+function individualQuote(product,origin,tier) {
+  return {product:product.id,currency:'INR',basis:'request',date:catalogueDate,origin,tier,total:null,components:[],review:[]}
+}
 
 // Pure, synchronous read model for listing, compare, bag, receipts and offline use.
 // Published totals anchor 18 KT. Other purities use a marked preview estimate.
 export function quoteFor(product, {origin,preferences = {}} = {}) {
   const row = priceOptions(product)
   const gold = product.material === 'gold'
+  // Removing the stones changes the setting itself. The pictured gold weight,
+  // making charges and tax cannot be used to price that design.
+  if (!gold && !hasDiamonds(product,preferences)) return individualQuote(product,'',null)
   const key = origin === 'natural' && !gold ? 'natural' : 'lab'
   const tier = gold ? 0 : Math.max(0, gradeNames.indexOf(preferences.grade))
   const prices = row[key+'Grades']
   // A different purity cannot be estimated without a gold component.
   const missingGold = preferences.purity && preferences.purity!=='18 KT' && !row[key+'Detail']
-  if(row.byRequest || missingGold || (tier && !prices?.[tier]))return {product:product.id,currency:'INR',basis:'request',date:catalogueDate,origin:key,tier,total:null,components:[],review:[]}
+  if (row.byRequest || missingGold || (tier && !prices?.[tier])) return individualQuote(product,key,tier)
   const publishedBase = row[key] ?? product.price
   const publishedDetail = row[key+'Detail']
   let detail = publishedDetail
@@ -65,9 +73,11 @@ export function quoteFor(product, {origin,preferences = {}} = {}) {
 // It receives only quote inputs, never a photo, contact address or the inscription.
 export function quoteRequest(product, selection) {
   const p = selection.preferences || {}
+  const diamonds = hasDiamonds(product,p)
   return {id:product.id, variant:product.finishes.find(f=>f.id===selection.metal)?.variantId,
-    origin:product.material === 'gold' ? '' : selection.origin || 'lab', size:p.size, measurement:p.measurement, purity:p.purity,
-    grade:p.grade, shape:p.shape, stone:p.stone, manual:p.manual, engravingLength:p.engraving?.length || 0, script:p.script}
+    origin:diamonds ? selection.origin || 'lab' : '', size:p.size, measurement:p.measurement, purity:p.purity,
+    ...(diamonds ? {grade:p.grade, shape:p.shape, manual:p.manual} : {}),
+    stone:p.stone, engravingLength:p.engraving?.length || 0, script:p.script}
 }
 export function quoteReader(load = async (request,{product,selection}) => quoteFor(product,selection)) {
   let revision=0, controller

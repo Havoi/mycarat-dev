@@ -1,11 +1,11 @@
 import {productTools, attachProductTools} from './product-tools.js'
-import {profile} from './preferences.js'
+import {giftFields, giftSummary} from './discovery.js'
 import {quoteHeading,gradeControl,customise,serviceLinks,attachDesign} from './personalise.js'
-import {gradeNames,quoteFor} from './pricing.js'
+import {gradeNames, hasDiamonds as includesDiamonds, quoteFor} from './pricing.js'
 import {productTypes, media} from './catalogue.js'
 import {addToBag, findBagItem, updateBagItem} from './commerce.js'
 import {chooseRingSize} from './services.js'
-import {savedPieces, storePiece, watchShortlist, normalisePreferences, preferenceSummary, rememberPreferences, recallPreferences, rememberPiece} from './preferences.js'
+import {clearDiamondChoices, profile, savedPieces, storePiece, watchShortlist, normalisePreferences, preferenceSummary, rememberPreferences, recallPreferences, rememberPiece} from './preferences.js'
 import {icon, isModelView, breadcrumbs, escapeHTML, findDiscoveryEdit, editPhoto, featuredPieces, href, money, pieceCard} from './view.js'
 
 const shopTrail = [['Home', '#/'], ['Collection', '#/shop']]
@@ -34,6 +34,72 @@ const priceOf=(piece,choices)=>quoteFor(piece,choices).total
 const wearers = {men:'Men’s jewellery',women:'Women’s jewellery',unisex:'Unisex jewellery'}
 const filterFields = ['origin','occasion','wearer','budget', 'style', 'shape', 'metal', 'worn']
 const colourNames = {yellow:'Yellow gold', rose:'Rose gold', white:'White gold'}
+
+function giftSource(params) {
+  const [path, query] = (params.get('from') || '').split('?')
+  return path === '#/gifts' ? href(path, giftFields(new URLSearchParams(query))) : ''
+}
+
+function pieceGift(params) {
+  const [path, query] = (params.get('from') || '').split('?')
+  const source = new URLSearchParams(query)
+  if (path === '#/gifts') return {...giftFields(params), ...giftFields(source)}
+  const gift = path.startsWith('#/table/') && giftSource(source)
+  if (gift) return giftFields(new URLSearchParams(gift.split('?')[1]))
+  return giftFields(params)
+}
+
+function showGiftBudget(element, gift, total) {
+  if (!element) return
+  const over = gift.cap && total !== null && total > Number(gift.cap)
+  const text = over ? money(total - gift.cap) + ' over your ' + money(gift.cap) + ' gift budget.' : giftSummary(gift)
+  element.classList.toggle('is-over', Boolean(over))
+  if (element.textContent !== text) element.textContent = text
+}
+
+// Tie gift details to this exact save in this tab, without adding occasion or
+// style to a bag line or picking up another shopper’s most recent search.
+const savedGifts = new Map()
+const giftKey = id => 'my-carat:shortlist-gift:' + id
+function savePiece(id, selection, gift) {
+  const time = Date.now()
+  storePiece(id, {...selection, time})
+  const data = {time, gift}
+  savedGifts.set(id, data)
+  try {
+    if (!Object.keys(gift).length) sessionStorage.removeItem(giftKey(id))
+    else sessionStorage.setItem(giftKey(id), JSON.stringify(data))
+  } catch {}
+}
+
+function savedGift(entry) {
+  let data = savedGifts.get(entry.id)
+  try { data ??= JSON.parse(sessionStorage.getItem(giftKey(entry.id))) } catch {}
+  return data?.time === entry.time ? giftFields(new URLSearchParams(data.gift)) : {}
+}
+
+// Carry a gift search to an edit of this configuration, within the current tab.
+// Session storage uses the opaque selection key and contains no inscription.
+const lineGifts = new Map()
+const giftLine = (id, metal, origin, spec) => ['my-carat:gift-line',id,metal,origin || '',spec || ''].join(':')
+function rememberLineGift(id, {metal, origin, preferences}, gift) {
+  const key = giftLine(id,metal,origin,rememberPreferences(preferences))
+  const fields = giftFields(new URLSearchParams(gift))
+  lineGifts.set(key, fields)
+  try {
+    if (Object.keys(fields).length) sessionStorage.setItem(key, JSON.stringify(fields))
+    else sessionStorage.removeItem(key)
+  } catch {}
+}
+
+function lineGift(id, params) {
+  const key = params.has('lineMetal')
+    ? giftLine(id,params.get('lineMetal'),params.get('lineOrigin'),params.get('lineSpec'))
+    : giftLine(id,params.get('metal'),params.get('origin'),params.get('spec'))
+  let fields = lineGifts.get(key)
+  try { fields ??= JSON.parse(sessionStorage.getItem(key)) } catch {}
+  return giftFields(new URLSearchParams(fields || {}))
+}
 
 function tableFilters(params) {
   const budget = Number(params.get('budget'))
@@ -95,6 +161,7 @@ function filterSheet(collection,currentCap) {
 
 export function mountTable(container, {products, route, catalogueDate}) {
   const edit = findDiscoveryEdit(route.params.get('edit'))
+  const gift = giftSource(route.params)
   const material = Object.hasOwn(materialFilters, route.params.get('material')) ? route.params.get('material') : ''
   const category = categories[route.type]
   const heading = edit ? edit.title :
@@ -157,7 +224,7 @@ export function mountTable(container, {products, route, catalogueDate}) {
     if (sort.value === 'price-asc') visible.sort((a, b) => Number(a.byRequest)-Number(b.byRequest) || priceOf(a,applied) - priceOf(b,applied))
     if (sort.value === 'price-desc') visible.sort((a, b) => Number(a.byRequest)-Number(b.byRequest) || priceOf(b,applied) - priceOf(a,applied))
     page = Math.min(page, Math.max(1, Math.ceil(visible.length / pageSize)))
-    const filters = {edit: edit?.id, material, ...applied, origin:applied.origin||(profile().origin==='natural'&&material!=='gold'?'lab':''), sort: sort.value === 'featured' ? '' : sort.value}
+    const filters = {edit: edit?.id, material, ...applied, origin:applied.origin||(profile().origin==='natural'&&material!=='gold'?'lab':''), sort: sort.value === 'featured' ? '' : sort.value, from:gift}
     updateHash(route, {...filters, page: page > 1 ? page : ''})
     const from = href(route.path, Object.fromEntries(route.params))
     for (const link of tabs.querySelectorAll('a')) link.href = href('#/table/' + link.dataset.tableType, filters)
@@ -275,12 +342,16 @@ function tableReturn(route) {
     ...tableFilters(params),
     origin:['lab','natural'].includes(params.get('origin'))?params.get('origin'):'',
     sort: sortOptions.some(([key]) => key === params.get('sort')) ? params.get('sort') : '',
+    from: giftSource(params),
     page: Number.isInteger(Number(params.get('page'))) && Number(params.get('page')) > 1 ? Math.min(999, Number(params.get('page'))) : '',
   })
 }
 
 export function mountPiece(container, {products, route, catalogueDate, notify, updateSavedCount}) {
   const {product, params} = route
+  // A pending gallery scroll or delayed panel mount can fire after the URL has
+  // changed but before hashchange has unmounted this piece.
+  let activePieceHash = location.hash
   const materialSources = {'#/shop/material/gold': 'Gold', '#/shop/material/diamonds': 'Diamonds'}
   const source = params.get('from')
   const material = Object.hasOwn(materialSources, source) ? materialSources[source] : ''
@@ -294,8 +365,13 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const fromShortlist = source === '#/shortlist'
   const returnFields = new URLSearchParams(sourceQuery)
   const searchFields = Object.fromEntries(['q', 'type', 'budget', 'occasion', 'show'].map(key => [key, (returnFields.get(key) || '').slice(0, key === 'q' ? 100 : 40)]))
-  const giftFields = Object.fromEntries(['occasion','taste','cap'].map(k => [k,(returnFields.get(k) || '').slice(0,24)]))
-  const parentPath = savedQuote ? '#/quotes' : finder ? href('#/finder', Object.fromEntries(['occasion','style','type','cap'].map(k=>[k,(returnFields.get(k)||'').slice(0,30)]))) : gift ? href('#/gifts',giftFields) : fromHome || fromShortlist ? source : search ? href('#/search', searchFields)
+  const giftChoices = pieceGift(params)
+  if (fromBag && !Object.keys(giftChoices).length) Object.assign(giftChoices,lineGift(product.id,params))
+  if (fromShortlist && !Object.keys(giftChoices).length) {
+    const saved = savedPieces(product)[0]
+    if (saved) Object.assign(giftChoices, savedGift(saved))
+  }
+  const parentPath = savedQuote ? '#/quotes' : finder ? href('#/finder', Object.fromEntries(['occasion','style','type','cap'].map(k=>[k,(returnFields.get(k)||'').slice(0,30)]))) : gift ? href('#/gifts',giftChoices) : fromHome || fromShortlist ? source : search ? href('#/search', searchFields)
     : fromBag ? '#/bag' : material ? source : tableReturn(route)
   const edit = findDiscoveryEdit(new URLSearchParams(parentPath.split('?')[1]).get('edit'))
   const typeLabel = categories[product.type]
@@ -304,10 +380,15 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const hasDiamonds = product.material !== 'gold'
   const defaultOptions = fromBag || fromShortlist || savedQuote || params.has('spec') ? {} : profile()
   const preferences = recallPreferences(params.get('spec'))
+  if (giftChoices.cap && !preferences.budget) preferences.budget = giftChoices.cap
+  const withoutStones = () => hasDiamonds && !includesDiamonds(product, preferences)
   // Public links can demonstrate a catalogue grade. Private choices take precedence.
-  if(hasDiamonds && !params.has('spec') && !fromBag && gradeNames.includes(params.get('grade')))preferences.grade=params.get('grade')
+  if(includesDiamonds(product,preferences) && !params.has('spec') && !fromBag && gradeNames.includes(params.get('grade')))preferences.grade=params.get('grade')
   if(product.type==='rings' && /^[1-9]$|^[12][0-9]$|^30$/.test(defaultOptions.size))preferences.size=defaultOptions.size
-  if (!hasDiamonds) for (const key of ['stone', 'shape', 'grade']) delete preferences[key]
+  if (!hasDiamonds) {
+    delete preferences.stone
+    clearDiamondChoices(preferences)
+  }
   let finish = product.finishes.find(({id}) => id === (params.get('metal') || defaultOptions.metal)) ?? product.finishes[0]
   let origin = !hasDiamonds ? '' : ['natural','lab'].includes(params.get('origin')) ? params.get('origin') : fromBag || fromShortlist ? '' : defaultOptions.origin==='natural'?'natural':'lab'
   const editing = fromBag && params.get('edit') === 'bag'
@@ -319,7 +400,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const originalPrefs=recallPreferences(line.lineSpec)
   const missingSpec = (line.lineSpec && !Object.keys(originalPrefs).length) || (params.has('spec') && !Object.keys(preferences).length)
   const original = editing && !missingSpec ? findBagItem({id:product.id, metal:line.lineMetal, origin:line.lineOrigin, preferences:originalPrefs}) : null
-  const returnParams = () => editing ? {from:'#/bag',edit:'bag',...line} : {from:params.get('from')?parentPath:''}
+  const returnParams = () => editing ? {from:'#/bag',edit:'bag',...line,...giftChoices} : {from:params.get('from')?parentPath:'', ...giftChoices}
   const requestedView = Number(params.get('view')) - 1
   const angled = product.type === 'rings' ? finish.images.findIndex(({label}) => label === 'Angled view') : 0
   let viewIndex = Number.isInteger(requestedView) && finish.images[requestedView] ? requestedView : Math.max(0, angled)
@@ -342,6 +423,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
             <button type="button" class="piece-try" data-try aria-haspopup="dialog">${icon('camera',17)}Try on</button>
             <button type="button" data-photo-step="-1" aria-label="Previous photo">${icon('left',21)}</button>
             <button type="button" data-photo-step="1" aria-label="Next photo">${icon('right',21)}</button>
+            <span class="photo-reference" hidden>Fit reference<span> · colour may vary</span></span>
             <span aria-hidden="true" class="gallery__enlarge">${icon('expand',18)}</span>
           </div>
           <div class="gallery__choices" role="group" aria-label="Photo angles"></div>
@@ -355,10 +437,12 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
         </div>
         <section class="product-info" aria-label="Price and jewellery options">
           ${quoteHeading(product)}
+          ${giftSummary(giftChoices) ? '<p class="gift-budget" role="status" aria-atomic="true"></p>' : ''}
           <div class="action-slot">
             <div class="product-actions">
               ${editing ? '<a class="button button--outline cancel-edit" href="#/bag">Cancel</a>' :
-                `<a class="button button--outline consult-piece" data-product-action="consult" href="#/consult">${icon('chat',19)} Consult</a>`}
+                '<button class="button button--outline" type="button" data-restore-stones hidden>Restore stones</button>'}
+              <a class="button button--outline consult-piece" data-product-action="consult" href="#/consult"${editing ? ' hidden' : ''}>${icon('chat',19)} Consult</a>
               <button class="button add-to-bag" type="button">${editing ? 'Update bag' : 'Add to bag'}<span data-action-price></span></button>
               <a class="button view-after-add" href="#/bag" hidden>View bag ${icon('arrow',19)}</a>
             </div>
@@ -379,26 +463,27 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
               ${customise(product,preferences,singular)}
             </div>
           </div>
+          <p class="piece-delivery small-print">Delivery usually takes 12–19 business days from payment. Check the date for your PIN code with the jeweller.</p>
           ${serviceLinks(product)}
           <label class="share-fallback" hidden>Product link to share<input type="url" readonly></label>
           <div class="product-notes">
             <details><summary>Piece details</summary>
               ${product.story ? `<p class="product-info__story">${escapeHTML(product.story)}</p>` : ''}
-              <dl><div><dt>Style</dt><dd>${escapeHTML(product.style)}</dd></div>${Object.entries(product.specifications).map(([label,value]) => `<div><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`).join('')}
+              <dl><div><dt>Style</dt><dd>${escapeHTML(product.style)}</dd></div>${Object.entries(product.specifications).map(([label,value]) => `<div${label === 'Stone shape' ? ' data-diamond-info' : ''}><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`).join('')}
                 <div><dt>Catalogue reference</dt><dd>${escapeHTML(product.sourceId)}</dd></div></dl>
             </details>
-            ${hasDiamonds?`<details><summary>Lab-grown or natural?</summary>
+            ${hasDiamonds?`<details data-diamond-info><summary>Lab-grown or natural?</summary>
               <p>Natural diamonds form in the earth. Lab-grown diamonds are made in a controlled environment. Both can be graded for cut, colour, clarity and carat. Compare the two estimates above for this setting.</p>
               <a class="text-link" href="#/journal?read=diamonds">Read the diamond guide</a></details>`:''}
             <details>
               <summary>What goes into the price</summary>
-              <dl><div><dt>Gold</dt><dd>Purity and weight</dd></div>${hasDiamonds ? '<div><dt>Diamonds</dt><dd>Origin, grade and carat</dd></div>' : ''}<div><dt>Making</dt><dd>Setting and finish</dd></div></dl>
+              <dl><div><dt>Gold</dt><dd>Purity and weight</dd></div>${hasDiamonds ? '<div data-diamond-info><dt>Diamonds</dt><dd>Origin, grade and carat</dd></div>' : ''}<div><dt>Making</dt><dd>Setting and finish</dd></div></dl>
               <button type="button" class="link-button" data-see-quote>${product.byRequest?'Request a quote':'See my estimate'}</button>
               <a class="text-link" data-live-tool="price" href="${escapeHTML(product.source)}" target="_blank" rel="noopener noreferrer">View pricing options on My Carat ↗</a>
             </details>
             <details>
               <summary>Hallmark and returns</summary>
-              <p>Ask the jeweller for the piece’s Hallmark Unique Identification number${hasDiamonds ? ' and the diamond’s grading report' : ''}. Enter the number in the BIS Care app’s <strong>Verify HUID</strong> feature to check the gold hallmark.</p>
+              <p>Ask the jeweller for the piece’s Hallmark Unique Identification number${hasDiamonds ? '<span data-diamond-info> and the diamond’s grading report</span>' : ''}. Enter the number in the BIS Care app’s <strong>Verify HUID</strong> feature to check the gold hallmark.</p>
               <a class="text-link" href="https://www.bis.gov.in/hallmarking-jewellers/?lang=en" target="_blank" rel="noopener noreferrer">See BIS hallmark guidance</a>
               <a class="text-link" href="https://mycarat.in/policies/refund-policy" target="_blank" rel="noopener noreferrer">Read My Carat’s return policy</a>
             </details>
@@ -407,7 +492,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
       </div>
       ${related.length ? `<section class="related-pieces" aria-labelledby="related-title">
         <h2 id="related-title">More ${typeLabel.toLowerCase()}</h2>
-        <div class="piece-grid">${related.map((piece) => pieceCard(piece, href(`#/piece/${piece.id}`, {from: parentPath}))).join('')}</div>
+        <div class="piece-grid">${related.map((piece) => pieceCard(piece, href(`#/piece/${piece.id}`, {from: parentPath, ...giftChoices}))).join('')}</div>
       </section>` : ''}
       <dialog class="photo-dialog" aria-labelledby="photo-title">
         <div class="photo-dialog__bar">
@@ -438,21 +523,26 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   const save = container.querySelector('.save-piece')
   const add = container.querySelector('.add-to-bag')
   const added = container.querySelector('.view-after-add')
+  const consult = container.querySelector('[data-product-action="consult"]')
+  const restore = container.querySelector('[data-restore-stones]')
+  const giftBudget = container.querySelector('.gift-budget')
   function markAdded(inBag) {
     if (editing && !original) inBag = true
-    added.hidden = !inBag
-    add.hidden = inBag
+    added.hidden = withoutStones() || !inBag
+    add.hidden = withoutStones() || inBag
   }
-  if (editing) markAdded(false)
+  markAdded(false)
   const finishButtons = [...container.querySelectorAll('[data-metal]')]
-  const originButtons = [...container.querySelectorAll('[data-origin]')]
+  const originButtons = [...container.querySelectorAll('button[data-origin]')]
 
   function photoDescription(photo) {
+    if (photo.reference) return product.name + ' shown for fit. Metal colour may vary.'
     return `${product.name} in ${finish.label.toLowerCase()}, ${photo.label.toLowerCase()}`
   }
 
   function showPhoto() {
     const activeSlide = strip.children[viewIndex]
+    gallery.querySelector('.photo-reference').hidden = !finish.images[viewIndex].reference
     activeSlide.removeAttribute('aria-hidden')
     if (strip.contains(document.activeElement)) activeSlide.focus({preventScroll: true})
     Array.from(strip.children).forEach((slide, index) => {
@@ -472,7 +562,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   function updateGallery(animateFinish = false) {
     strip.innerHTML = finish.images.map((photo, index) => `
       <button type="button" class="gallery__slide" data-photo-index="${index}" aria-label="Enlarge photo of ${escapeHTML(photoDescription(photo))}">
-        <img class="${isModelView(photo.label) ? 'on-model' : ''}" src="${escapeHTML(photo.src)}" alt="${escapeHTML(photoDescription(photo))}" width="850" height="850" draggable="false" fetchpriority="${index === viewIndex ? 'high' : 'auto'}">
+        <img class="${isModelView(photo.label) ? 'on-model' : ''}" src="${escapeHTML(photo.src)}" data-focus="${photo.focalPoint}" alt="${escapeHTML(photoDescription(photo))}" width="850" height="850" draggable="false" fetchpriority="${index === viewIndex ? 'high' : 'auto'}">
       </button>`).join('')
     choices.innerHTML = finish.images.map(({src, label}, index) => `
       <button type="button" class="gallery-thumb" data-view="${index}" aria-pressed="false" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}">
@@ -499,9 +589,15 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     if (strip.clientWidth && stripWidth!==strip.clientWidth) alignPhoto()
   })
 
+  function matchesSaved(entry) {
+    return entry && entry.metal === finish.id && entry.origin === getSelection().origin &&
+      preferenceSummary(entry.preferences) === preferenceSummary(preferences) &&
+      (!giftBudget || href('#/gifts', savedGift(entry)) === href('#/gifts', giftChoices))
+  }
+
   function syncSaveButton() {
     const entry = savedPieces(product)[0]
-    const saved = Boolean(entry && entry.metal === finish.id && entry.origin === origin && preferenceSummary(entry.preferences) === preferenceSummary(preferences))
+    const saved = Boolean(matchesSaved(entry))
     const label = saved ? 'Remove from shortlist' : entry ? 'Update shortlist' : 'Save to shortlist'
     save.setAttribute('aria-label', label)
     save.title = label
@@ -511,6 +607,16 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
 
   function syncOptions() {
     rememberPiece(product.id, finish.id)
+    const redesign = withoutStones()
+    if (hasDiamonds) {
+      for (const item of container.querySelectorAll('[data-diamond-info], [data-live-tool="price"]')) item.hidden = redesign
+      if (restore) restore.hidden = !redesign
+      consult.hidden = editing && !redesign
+      consult.classList.toggle('button--outline', !redesign)
+      consult.classList.toggle('consult-piece', !redesign)
+      consult.classList.toggle('consult-design', redesign)
+      consult.lastChild.textContent = redesign ? ' Consult a jeweller' : ' Consult'
+    }
     if (material) {
       const priorChoice = material === 'Gold' ? {metal: finish.id} : {origin}
       for (const link of container.querySelectorAll('.product-trail a')) {
@@ -519,14 +625,18 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     }
     for (const button of finishButtons) button.setAttribute('aria-pressed', String(button.dataset.metal === finish.id))
 
+    const selection = getSelection()
+    const spec = rememberPreferences(preferences)
     for (const link of container.querySelectorAll('[data-product-action]')) {
-      const back=/^(services\/|customise-)/.test(link.dataset.productAction) ? returnParams() : {}
-      link.href = href(`#/${link.dataset.productAction}`, {piece: product.id, metal: finish.id, origin, spec: rememberPreferences(preferences),...back})
+      const back=/^(services\/|customise-)/.test(link.dataset.productAction) ? returnParams() : giftChoices
+      link.href = href(`#/${link.dataset.productAction}`, {piece: product.id, metal: finish.id, origin:selection.origin, spec, view:viewIndex+1, ...back,
+        reason:link === consult && redesign ? 'quote' : ''})
     }
     const publicUrl = new URL(product.source)
     publicUrl.searchParams.set('variant', finish.variantId)
     container.querySelector('[data-live-tool="price"]').href = publicUrl.href
-    const detail=quoteFor(product,{origin,preferences}).detail
+    const {detail,total}=quoteFor(product,selection)
+    showGiftBudget(giftBudget, giftChoices, total)
     const composition=container.querySelector('.piece-composition')
     const customStone=[preferences.shape,preferences.stone==='None'?'No stones':preferences.stone].filter(Boolean)
     const pictured=hasDiamonds ? detail?.carats && detail.carats+' ct diamonds' : detail?.grams && detail.grams+' g'
@@ -539,9 +649,23 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
     syncSaveButton()
   }
 
-  const getSelection=()=>({metal:finish.id,origin,preferences})
+  const getSelection=()=>({metal:finish.id,origin:withoutStones()?'':origin,preferences})
   const tools=attachProductTools(container,product,{getSelection,getPhoto:()=>finish.images[viewIndex],apply:applySelection,onToggle:saveSelection,inBag:()=>!added.hidden})
   const personalisation=attachDesign(container,product,getSelection,()=>{markAdded(false);saveSelection()},tools.refresh)
+
+  // The quote sheet is mounted synchronously by attachDesign. Its consultation
+  // link should carry the same gift choices as the always-visible action.
+  if (giftBudget) container.querySelector('[data-breakdown]').addEventListener('click', () => {
+    const link = container.querySelector('.quote-panel[open] a[href^="#/consult?"]')
+    if (link) link.href = href('#/consult', {...Object.fromEntries(new URLSearchParams(link.hash.split('?')[1])), ...giftChoices})
+  })
+  restore?.addEventListener('click', () => {
+    delete preferences.stone
+    if (!origin) origin = 'lab'
+    markAdded(false)
+    saveSelection()
+    consult.focus({preventScroll:true})
+  })
 
   function applySelection(next,inBag=false) {
     const changeFinish=next.metal!==finish.id
@@ -551,7 +675,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
       viewIndex=Math.max(0,finish.images.findIndex(({label})=>label===currentAngle))
       updateGallery(true)
     }
-    origin=next.origin
+    if (next.preferences.stone !== 'None') origin=next.origin
     if (next.preferences!==preferences) {
       for (const key of Object.keys(preferences)) delete preferences[key]
       Object.assign(preferences,next.preferences)
@@ -562,7 +686,10 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   }
 
   function saveSelection() {
-    if (!editing || original) updateHash(route, {...returnParams(), metal: finish.id, origin, view: viewIndex + 1, spec: rememberPreferences(preferences), panel: tools.active})
+    if (!add.isConnected || activePieceHash !== location.hash) return
+    if (withoutStones()) clearDiamondChoices(preferences)
+    if (!editing || original) updateHash(route, {...returnParams(), metal: finish.id, origin:getSelection().origin, view: viewIndex + 1, spec: rememberPreferences(preferences), panel: tools.active})
+    activePieceHash = location.hash
     syncOptions()
   }
 
@@ -692,11 +819,13 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   })
 
   add.addEventListener('click', async () => {
+    if (withoutStones()) return
     add.disabled = true
     try {
       const selection = {metal:finish.id, origin, preferences:normalisePreferences(preferences)}
       if (editing) {
         const changed = original && await updateBagItem(original, selection)
+        if (changed) rememberLineGift(product.id,selection,giftChoices)
         if (!add.isConnected) return
         window.addEventListener('hashchange', () => {
           if (location.hash !== '#/bag') return
@@ -719,6 +848,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
         return
       }
       await addToBag(product, selection)
+      rememberLineGift(product.id,selection,giftChoices)
       markAdded(true)
       added.focus({preventScroll:true})
       notify('Added to your bag.')
@@ -729,8 +859,9 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
 
   save.addEventListener('click', () => {
     const entry = savedPieces(product)[0]
-    const isSaved = entry?.metal === finish.id && entry.origin === origin && preferenceSummary(entry.preferences) === preferenceSummary(preferences)
-    storePiece(product.id, isSaved ? null : {metal: finish.id, origin, preferences: normalisePreferences(preferences), time: Date.now()})
+    const isSaved = matchesSaved(entry)
+    if (isSaved) storePiece(product.id, null)
+    else savePiece(product.id, getSelection(), giftChoices)
     updateSavedCount()
     syncSaveButton()
     notify(isSaved ? 'Removed from your shortlist.' : 'Saved to your shortlist.', isSaved ? () => {
@@ -745,10 +876,10 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   syncOptions()
   const panel=params.get('panel')
   const openPanel=requestAnimationFrame(()=>{
-    if (!add.isConnected)return
+    if (!add.isConnected || activePieceHash !== location.hash)return
     if (panel==='price' || panel==='design') tools.open(panel)
     if (panel==='quote') container.querySelector('[data-breakdown]')?.click()
-    if (panel==='grade') container.querySelector('[data-grades]')?.click()
+    if (panel==='grade' && !withoutStones()) container.querySelector('[data-grades]')?.click()
     if (panel==='try') container.querySelector('[data-try]')?.click()
     if (panel==='engrave') {
       const area=container.querySelector('.piece-preferences')
@@ -792,14 +923,25 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
   }
 }
 
-function compareSaved(entries) {
+function savedChoice(entry, product) {
+  const finish = product.finishes.find(f => f.id === entry.metal)
+  const gift = savedGift(entry)
+  const diamonds = includesDiamonds(product, entry.preferences)
+  const redesign = product.material !== 'gold' && !diamonds
+  const params = {metal:finish.id, origin:diamonds ? entry.origin : '', spec:rememberPreferences(entry.preferences)}
+  const link = href('#/piece/' + product.id, {from:'#/shortlist', ...params, ...gift})
+  const ask = href('#/consult', {piece:product.id, ...params, ...gift, reason:redesign ? 'quote' : ''})
+  return {product, entry, finish, gift, diamonds, redesign, params, link, ask}
+}
+
+function compareSaved(entries, trigger) {
   const dialog = document.createElement('dialog')
   dialog.className = 'sheet comparison'
   dialog.setAttribute('aria-labelledby', 'comparison-title')
   dialog.innerHTML = `<div class="sheet-title"><h2 id="comparison-title">Compare pieces</h2>
     <button type="button" data-close aria-label="Close comparison">${icon('close')}</button></div>
     <div class="compare-options"></div><div class="compare-grid"></div>`
-  document.querySelector('.shortlist-view').append(dialog)
+  trigger.closest('.shortlist-view').append(dialog)
   const pair = [0,1]
   const options = dialog.querySelector('.compare-options')
   const grid = dialog.querySelector('.compare-grid')
@@ -810,27 +952,39 @@ function compareSaved(entries) {
       </select></label>`).join('')
     const choices = pair.map(index => {
       const [entry,product] = entries[index]
-      const finish = product.finishes.find(f => f.id === entry.metal)
-      const params = {metal:entry.metal, origin:entry.origin, spec:rememberPreferences(entry.preferences)}
-      const link = href('#/piece/' + product.id, {from:'#/shortlist',...params})
-      const ask = href('#/consult',{piece:product.id,...params})
-      return {product, entry, finish, link, ask}
+      const quote = quoteFor(product,entry)
+      return {...savedChoice(entry, product), quote, prefs:entry.preferences}
     })
+    const [first,second] = choices
+    const gift = Object.keys(first.gift).length ? first.gift : second.gift
+    const both = href('#/consult', {piece:first.product.id, compare:second.product.id, ...gift, ...first.params})
+    const unknown = 'Ask the jeweller'
     const rows = [
-      ['Estimated price', ({product,entry}) => money(quoteFor(product,entry).total)],
+      ['Estimated price', ({quote}) => money(quote.total)],
+      ['Gift', choice => giftSummary(choice.gift)],
       ['Style', ({product}) => product.style],
       ['Gold colour', ({finish}) => finish.label],
-      ['Stone shape', ({product}) => product.specifications['Stone shape'] || (product.material === 'gold' ? 'Gold only' : 'Ask the jeweller')],
-      ['Diamond preference', ({entry,product}) => product.material === 'gold' ? 'Gold only' : entry.origin === 'lab' ? 'Lab-grown' : entry.origin === 'natural' ? 'Natural' : 'Undecided'],
+      ['Gold purity', ({prefs,quote}) => prefs.purity || (quote.detail?.kt || 18) + ' KT'],
+      ['Gold weight', ({quote}) => quote.detail?.grams ? quote.detail.grams.toFixed(2) + ' g' : unknown],
+      ['Diamond weight', ({diamonds,quote}) => diamonds ? (quote.detail?.carats ? quote.detail.carats + ' ct' : unknown) : ''],
+      ['Diamond origin', ({diamonds,redesign,entry}) => !diamonds ? (redesign ? 'No stones' : 'Gold only') : entry.origin === 'natural' ? 'Natural' : entry.origin === 'lab' ? 'Lab-grown' : 'Undecided'],
+      ['Diamond grade', ({diamonds,prefs}) => diamonds ? prefs.manual || prefs.grade || gradeNames[0] : ''],
+      ['Stone shape', ({diamonds,prefs,product}) => diamonds ? prefs.shape || product.specifications['Stone shape'] || unknown : ''],
+      ['Personalisation', ({prefs, gift}) => preferenceSummary({size:prefs.size,measurement:prefs.measurement,engraving:prefs.engraving,
+        script:prefs.script,stone:prefs.stone === 'None' ? '' : prefs.stone,budget:prefs.budget === gift.cap ? '' : prefs.budget})],
     ]
-    if (choices.some(({entry}) => preferenceSummary(entry.preferences))) rows.push(['Personalisation', ({entry}) => preferenceSummary(entry.preferences) || 'None'])
     grid.innerHTML = `<div class="compare-pair">
       ${choices.map(({product,finish,link}) => `<a href="${escapeHTML(link)}">
-        <img src="${finish.images[0].src}" width="380" height="380" alt="">${escapeHTML(product.name)}
+        <img src="${escapeHTML(finish.images[0].src)}" width="380" height="380" alt="">${escapeHTML(product.name)}${product.sameName ? ' · ' + escapeHTML(product.sourceId.slice(-5)) : ''}
       </a>`).join('')}</div>
-      <dl>${rows.map(([title, value]) => `<div><dt>${title}</dt>
-        ${choices.map(({product,...choice}) => `<dd><span class="visually-hidden">${escapeHTML(product.name)}, </span>${escapeHTML(value({product,...choice}))}</dd>`).join('')}
-      </div>`).join('')}</dl>
+      <dl>${rows.map(([title, value]) => {
+        const values = choices.map(value)
+        if (!values.some(Boolean)) return ''
+        return `<div><dt>${title}</dt>
+          ${values.map((text, index) => `<dd><span class="visually-hidden">${escapeHTML(choices[index].product.name)}, </span>${escapeHTML(text || '—')}</dd>`).join('')}
+        </div>`
+      }).join('')}</dl>
+      <a class="button compare-both" href="${escapeHTML(both)}">Ask about both pieces ${icon('arrow',17)}</a>
       <div class="compare-pair">${choices.map(({ask,product}) => `<a class="button button--outline" aria-label="Consult a jeweller about ${escapeHTML(product.name)}" href="${escapeHTML(ask)}">${icon('chat',17)} Consult</a>`).join('')}</div>`
   }
   options.addEventListener('change', event => {
@@ -842,7 +996,10 @@ function compareSaved(entries) {
   dialog.addEventListener('click', e => {
     if (e.target === dialog || e.target.closest('a,[data-close]')) dialog.close()
   })
-  dialog.addEventListener('close', () => dialog.remove(), {once:true})
+  dialog.addEventListener('close', () => {
+    dialog.remove()
+    if (trigger.isConnected && !trigger.hidden) trigger.focus({preventScroll:true})
+  }, {once:true})
   draw()
   dialog.showModal()
 }
@@ -866,13 +1023,14 @@ export function mountShortlist(container, {products, updateSavedCount, notify}) 
     compare.hidden = entries.length < 2
     list.innerHTML = entries.length
       ? entries.map(([entry, product]) => {
-        const finish = product.finishes.find(({id}) => id === entry.metal)
-        const link = href('#/piece/' + product.id, {from:'#/shortlist', metal:finish.id, origin:entry.origin, spec:rememberPreferences(entry.preferences)})
+        const {finish, link, ask, redesign} = savedChoice(entry,product)
         return `<article class="shortlist-item">${pieceCard(product, link, finish.images[0], true,entry)}
           <p>${escapeHTML(finish.label)}${entry.origin ? ' / ' + (entry.origin === 'lab' ? 'Lab-grown' : 'Natural') : ''}</p>
           ${Object.keys(entry.preferences).length ? `<p>${escapeHTML(preferenceSummary(entry.preferences))}</p>` : ''}
           <div class="shortlist-tools">
-            <button class="button button--outline" type="button" data-to-bag="${product.id}" aria-label="Add to bag · ${escapeHTML(product.name)}">${icon('bag',16)} Add to bag</button>
+            ${redesign
+              ? `<a class="button button--outline" href="${escapeHTML(ask)}" aria-label="Consult a jeweller about ${escapeHTML(product.name)}">${icon('chat',16)} Consult</a>`
+              : `<button class="button button--outline" type="button" data-to-bag="${product.id}" aria-label="Add to bag · ${escapeHTML(product.name)}">${icon('bag',16)} Add to bag</button>`}
             <button class="link-button" type="button" data-remove="${product.id}" aria-label="Remove ${escapeHTML(product.name)} from your shortlist">Remove</button>
           </div>
         </article>`
@@ -884,7 +1042,7 @@ export function mountShortlist(container, {products, updateSavedCount, notify}) 
         <a class="button" href="#/shop">Shop jewellery ${icon('arrow',19)}</a>
       </div>`
   }
-  compare.addEventListener('click', () => compareSaved(entries))
+  compare.addEventListener('click', () => compareSaved(entries, compare))
   list.addEventListener('click', async event => {
     const remove = event.target.closest('[data-remove]')
     const add = event.target.closest('[data-to-bag]')
@@ -905,6 +1063,7 @@ export function mountShortlist(container, {products, updateSavedCount, notify}) 
       add.disabled = true
       const [entry,product] = entries.find(([saved]) => saved.id === add.dataset.toBag)
       await addToBag(product, entry)
+      rememberLineGift(product.id,entry,savedGift(entry))
       add.outerHTML = '<a class="button" href="#/bag">View bag</a>'
       notify('Added to your bag.')
     }
@@ -923,6 +1082,9 @@ function changeCardFinish(card, finish) {
   const index = onModel ? Math.max(0, finish.images.findIndex(i => isModelView(i.label))) : 0
   const next = finish.images[index]
   image.classList.toggle('on-model', isModelView(next.label))
+  card.toggleAttribute('data-ring-closeup',next.focalPoint==='ring')
+  const fitNote = link.querySelector('.card-reference')
+  if (fitNote) fitNote.hidden = !next.reference
   image.src = next.src
   params.set('metal', finish.id)
   if (onModel) params.set('view', index + 1)
@@ -947,6 +1109,7 @@ function openQuickView(card, product, initial, catalogueDate) {
   let finish = initial
   const link = card.querySelector('[data-piece-link]')
   const params = new URLSearchParams(link.hash.split('?')[1])
+  const gift = pieceGift(params)
   let origin = product.material === 'gold' ? '' : params.get('origin') || 'lab'
   const dialog = document.createElement('dialog')
   dialog.className = 'sheet quick-shop'
@@ -954,11 +1117,12 @@ function openQuickView(card, product, initial, catalogueDate) {
   dialog.innerHTML = `
     <div class="sheet-title"><span>Quick view</span><button type="button" aria-label="Close quick view" data-close>${icon('close')}</button></div>
     <div class="quick-main">
-      <div class="quick-photo"><img alt="" width="480" height="480"></div>
+      <div class="quick-photo"><img alt="" width="480" height="480"><small hidden>Fit reference · colour may vary</small></div>
       <div class="quick-info">
         <h2 id="quick-name">${escapeHTML(product.name)}</h2>
         <div class="quick-estimate"><strong data-quick-price></strong></div>
         <p>${product.byRequest?'Request a price from the jeweller':'Estimate · '+catalogueDate}</p>
+        ${giftSummary(gift) ? '<p class="gift-budget" role="status" aria-atomic="true"></p>' : ''}
         <fieldset class="piece-options metal-options"><legend>Gold colour</legend>
           <div class="option-row">${product.finishes.map(f => `
             <button type="button" data-finish="${f.id}"><span class="metal-dot metal-dot--${f.id}"></span>${f.label}</button>`).join('')}</div>
@@ -969,27 +1133,32 @@ function openQuickView(card, product, initial, catalogueDate) {
             <button type="button" data-prefer="lab">Lab-grown</button>
 
           </div></fieldset>`}
+        <p class="piece-delivery">Allow about 12–19 business days from payment for delivery.</p>
         <div class="quick-actions">
           <button type="button" class="button" data-add>${icon('bag',19)} Add to bag</button>
           <a href="#/bag" class="button" data-go-bag hidden>View bag ${icon('arrow',18)}</a>
           <a class="text-link" data-details>View full details</a>
         </div>
-        <div role="status"></div>
+        <div data-quick-status role="status"></div>
       </div>
     </div>`
   card.append(dialog)
   const add = dialog.querySelector('[data-add]')
   const bag = dialog.querySelector('[data-go-bag]')
-  const status = dialog.querySelector('[role="status"]')
+  const status = dialog.querySelector('[data-quick-status]')
   const details = dialog.querySelector('[data-details]')
   function render() {
     const photo = dialog.querySelector('img')
-    dialog.querySelector('[data-quick-price]').textContent=money(quoteFor(product,{origin}).total)
+    const total = quoteFor(product,{origin}).total
+    dialog.querySelector('[data-quick-price]').textContent=money(total)
+    showGiftBudget(dialog.querySelector('.gift-budget'), gift, total)
     photo.src = finish.images[0].src
-    photo.alt = product.name + ' in ' + finish.label.toLowerCase()
+    const reference=Boolean(finish.images[0].reference)
+    dialog.querySelector('.quick-photo small').hidden=!reference
+    photo.alt = reference ? product.name+' shown for fit' : product.name + ' in ' + finish.label.toLowerCase()
     for (const button of dialog.querySelectorAll('[data-finish]')) button.setAttribute('aria-pressed', String(button.dataset.finish === finish.id))
     for (const button of dialog.querySelectorAll('[data-prefer]')) button.setAttribute('aria-pressed', String(button.dataset.prefer === origin))
-    details.href = href('#/piece/' + product.id, {from:params.get('from'), metal:finish.id, origin})
+    details.href = href('#/piece/' + product.id, {from:params.get('from'), ...gift, metal:finish.id, origin})
     add.hidden = false
     bag.hidden = true
     status.textContent = ''
@@ -1008,7 +1177,9 @@ function openQuickView(card, product, initial, catalogueDate) {
     } else if (target === add) {
       add.disabled = true
       try {
-        await addToBag(product, {metal:finish.id, origin})
+        const selection = {metal:finish.id, origin, preferences:{budget:gift.cap}}
+        await addToBag(product, selection)
+        rememberLineGift(product.id, selection, gift)
         add.hidden = true
         bag.hidden = false
         status.textContent = 'Added to your bag.'
@@ -1036,7 +1207,9 @@ export function bindPieceCards(container, {products, notify, updateSavedCount, c
     } else if (tool.matches('.card-heart')) {
       const saved = savedPieces(product)[0]
       const params = new URLSearchParams(card.querySelector('[data-piece-link]').hash.split('?')[1])
-      storePiece(product.id, saved ? null : {metal:finish.id, origin:product.material==='gold'?'':params.get('origin') || 'lab', time:Date.now()})
+      const gift = pieceGift(params)
+      if (saved) storePiece(product.id, null)
+      else savePiece(product.id, {metal:finish.id, origin:product.material==='gold'?'':params.get('origin') || 'lab', preferences:{budget:gift.cap}}, gift)
       updateSavedCount()
       notify(saved ? 'Removed from your shortlist.' : 'Saved to your shortlist.', saved ? () => {
         if (!savedPieces(product).length) storePiece(product.id, saved)

@@ -1,5 +1,7 @@
 <svg class="icon icon--{{ name | escape }}" width="{{ icon_size | default: 22 }}" height="{{ icon_size | default: 22 }}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   {%- case name -%}
+    {%- when 'exchange' -%}<path d="M3 10a9 9 0 0 1 15.5-4.4L21 8m0-5v5h-5M21 14a9 9 0 0 1-15.5 4.4L3 16m0 5v-5h5"/>
+    {%- when 'box' -%}<path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5v3"/>
     {%- when 'user' -%}<circle cx="12" cy="7.25" r="4"/><path d="M4 21c.4-5 3.1-7 8-7s7.6 2 8 7"/>
     {%- when 'wallet' -%}<path d="m3 7 13-4a1 1 0 0 1 1.4 1V7M4 7h15a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V7ZM21 11h-5a2.5 2.5 0 0 0 0 5h5"/>
     {%- when 'menu' -%}<path d="M2 5.5h20M2 12h15M2 18.5h20"/>

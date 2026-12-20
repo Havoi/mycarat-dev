@@ -1,7 +1,7 @@
-/* Bloom's two customisation entry points. */
+/* The two customisation entry points. */
 .make-pair {display:grid;gap:18px;margin-block:clamp(30px,5vw,68px)}
-.make-invitation {position:relative;display:grid;grid-template-columns:1fr 44%;background:linear-gradient(110deg,#f0e2fc,#ffe5e3);border-radius:24px;overflow:hidden;text-decoration:none;color:var(--ink);isolation:isolate}
-.make-invitation:nth-child(even) {background:linear-gradient(110deg,#fee7d9,#f6e9fc)}
+.make-invitation {position:relative;display:grid;grid-template-columns:1fr 44%;background:linear-gradient(110deg,#f1dfc5,#fff1df);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--ink);isolation:isolate}
+.make-invitation:nth-child(even) {background:linear-gradient(110deg,#f9eddc,#f3dfc3)}
 .make-invitation>div {align-self:center;padding:clamp(20px,4.5vw,44px);padding-right:8px}
 .make-invitation h2,.studio-starts h2,.studio-starters h2 {font:520 clamp(1.8rem,3.5vw,3rem)/1 var(--display);letter-spacing:-.033em}
 .make-invitation em {color:var(--wine);display:block}
@@ -9,7 +9,7 @@
 .make-invitation img {position:absolute;right:0;bottom:0;object-fit:cover;width:44%;height:96%;border-radius:95% 0 0 0 / 60% 0 0 0;z-index:-1}
 .make-invitation .icon {color:var(--wine)}
 .studio-landing {padding-bottom:clamp(46px,8vw,106px)}
-.maker-hero {display:grid;grid-template-columns:50% 50%;position:relative;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 15% 5%,#eee1ff,transparent 66%),linear-gradient(135deg,#fff5f2,#ffdecf)}
+.maker-hero {display:grid;grid-template-columns:50% 50%;position:relative;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 15% 5%,#fff9ec,transparent 66%),linear-gradient(135deg,#faebd6,#e9c499)}
 .studio-intro {padding:clamp(38px,6vw,78px) 0 clamp(35px,6vw,76px) clamp(18px,5vw,76px);position:relative;z-index:1}
 .studio-intro>p:first-child {display:flex;gap:8px;align-items:center;font-size:clamp(.68rem,1.3vw,.94rem);font-weight:570;letter-spacing:.115em;text-transform:uppercase}
 .studio-intro p:first-child svg {color:#9b6331}
@@ -27,14 +27,14 @@
 .studio-starters .link-button {display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:.88rem}
 .starter-pieces {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .starter-pieces a {text-align:center;text-decoration:none;font-size:clamp(.89rem,1.5vw,1.1rem);font-weight:520;line-height:1.33;scroll-snap-align:start}
-.starter-pieces img {border-radius:44% 44% 10px 10px/28% 28% 10px 10px;aspect-ratio:1;object-fit:cover;background:var(--surface);width:100%;height:auto;mix-blend-mode:multiply;margin-bottom:13px}
+.starter-pieces img {border-radius:44% 44% 10px 10px/28% 28% 10px 10px;aspect-ratio:1;object-fit:cover;background:var(--surface);width:100%;height:auto;mix-blend-mode:normal;margin-bottom:13px}
 .starter-pieces small {display:block;color:var(--wine);font-size:.89em;margin-top:6px}
 .studio-starts h2 {margin-bottom:22px}
 .studio-starts a,.studio-matches a {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;font-size:1.02rem;font-weight:540}
 .studio-starts .bloom-object {width:62px}
 .studio-starts small,.studio-matches small,.stone-options small {display:block;margin-top:5px;line-height:1.42;color:var(--muted);font-size:.845rem;font-weight:400}
 .studio-other {max-width:880px;margin-top:40px;padding-inline:clamp(18px,3vw,40px)}
-.choose-search {display:flex;align-items:center;gap:10px;border-radius:18px;background:white;border:1px solid var(--line);padding:0 13px}
+.choose-search {display:flex;align-items:center;gap:10px;border-radius:8px;background:white;border:1px solid var(--line);padding:0 13px}
 .choose-search input {min-width:0;flex:1;height:48px;font:1rem var(--sans);background:none;border:none;outline:none}
 .choose-search:focus-within {outline:2px solid var(--wine)}
 .studio-filters {display:flex;gap:8px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
@@ -42,7 +42,7 @@
 .studio-filters button[aria-pressed=true] {background:var(--wine);color:var(--cream)}
 .studio-matches {padding-top:12px}
 .studio-matches a {font-size:.945rem}
-.studio-matches img {background:var(--surface);border-radius:15px;mix-blend-mode:multiply;object-fit:cover}
+.studio-matches img {background:var(--surface);border-radius:15px;mix-blend-mode:normal;object-fit:cover}
 .studio-matches .link-button {width:100%;margin:9px 0}
 @media(max-width:759px) {
   .starter-pieces {overflow-x:auto;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:42vw;scroll-snap-type:x proximity;scroll-padding-inline:var(--edge);margin-inline:calc(-1 * var(--edge));padding:2px var(--edge) 12px;scrollbar-width:none}
@@ -71,8 +71,8 @@
 .maker-heading button,.maker-heading>span {margin-left:auto;font-size:clamp(.77rem,1.5vw,.9rem)}
 .maker-layout {display:grid;gap:17px;align-items:start}
 .maker-left {text-align:center}
-.make-stage {position:relative;display:grid;place-items:center;isolation:isolate;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#fffaf5,transparent 77%),linear-gradient(115deg,#f4e6f9,#fee9df);overflow:hidden}
-.make-stage>img {width:100%;height:clamp(170px,26svh,280px);object-fit:contain;mix-blend-mode:multiply}
+.make-stage {position:relative;display:grid;place-items:center;isolation:isolate;border-radius:8px;background:radial-gradient(ellipse at 50% 42%,#fffaf5,transparent 77%),linear-gradient(115deg,#f7e8d4,#fff0dd);overflow:hidden}
+.make-stage>img {width:100%;height:clamp(170px,26svh,280px);object-fit:contain;mix-blend-mode:normal}
 .stage-save,.stage-reset {position:absolute;top:11px;border:none}
 .stage-save {right:12px;color:var(--wine)}
 .stage-save[aria-pressed=true] svg {fill:currentColor}
@@ -83,17 +83,21 @@
 .maker-tools button,.metal-samples button,.purity-grid button,.stone-options button {display:flex;flex:1;align-items:center;justify-content:center;min-width:0;border-radius:17px;background:none;border:1px solid var(--line);color:var(--ink);padding:10px 6px;gap:7px;font:500 clamp(.79rem,1.45vw,.95rem)/1.2 var(--sans)}
 .maker-tools button {flex-direction:column;gap:2px;padding:5px 5px 10px;min-height:90px}
 .maker-tools .bloom-object {width:clamp(53px,6vw,76px);filter:drop-shadow(0 4px 4px #753b1222)}
-.maker-tools button[aria-pressed=true],.maker-right #maker-options button[aria-pressed=true] {border-color:var(--wine);background:#f2e7f8;color:var(--wine);box-shadow:inset 0 0 0 .5px var(--wine)}
+.maker-tools button[aria-pressed=true],.maker-right #maker-options button[aria-pressed=true] {border-color:var(--wine);background:#f7e8d8;color:var(--wine);box-shadow:inset 0 0 0 .5px var(--wine)}
 #maker-options {margin-top:21px}
 #maker-options h3 {font-size:.94rem;line-height:1.3;font-weight:570;margin-bottom:13px}
 #maker-options .etching p {font-size:.84rem;margin:10px 0;color:var(--muted);line-height:1.5}
 #maker-options .engraving-sample img {height:auto}
+/* Enlarged prices and lettering must not push the inscription off a narrow screen. */
+.maker-right:has(.etching) .maker-total>div:first-child {flex-wrap:wrap}
+.maker-right:has(.etching) .maker-tools button {overflow-wrap:anywhere}
+#maker-options .lettering {grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
 #maker-options .ring-size-row {margin-top:0;margin-bottom:22px}
 #maker-options .reward-note {margin-top:11px}
 .metal-samples,.purity-grid {display:flex;gap:8px;margin-bottom:20px}
 .metal-samples button {display:grid;justify-items:center;font-size:clamp(.74rem,1.1vw,.92rem);line-height:1.24;gap:8px}
 .purity-grid {margin-bottom:0}
-.purity-grid button {flex-direction:column;min-height:62px;font-size:.89rem;border-radius:14px}
+.purity-grid button {flex-direction:column;min-height:62px;font-size:.89rem;border-radius:8px}
 .purity-grid small {font-size:.765rem;white-space:nowrap;font-weight:440}
 .stone-options {display:grid;gap:8px;margin-bottom:9px}
 .stone-options button {text-align:left;justify-content:space-between;padding:12px 16px;font-size:.93rem}
@@ -110,7 +114,7 @@
 .maker-actions .button {flex:1;padding-inline:12px;font-size:.9rem;gap:9px}
 .budget-panel form>p,.budget-answer p {line-height:1.56;font-size:.94rem;color:var(--muted);margin-bottom:16px}
 .budget-panel label {display:block;margin:0 0 8px}
-.budget-answer {margin-top:18px;background:var(--surface);border-radius:18px;padding:17px}
+.budget-answer {margin-top:18px;background:var(--surface);border-radius:8px;padding:17px}
 .budget-answer strong {font-size:1.42rem;font-weight:580;color:var(--wine);display:block;margin-bottom:8px}
 .budget-answer .button {width:100%;gap:9px}
 .budget-answer .text-link {display:block;margin:16px auto;text-align:center}
@@ -151,7 +155,7 @@
   .studio-starts a:hover .bloom-object,.metal-samples button:hover .band-sample {transform:translateY(-3px) rotate(-5deg)}
 }
 
-#maker-options .engrave-field input {display:block;width:100%;min-height:47px;border:1px solid var(--metal-border);font:400 1rem var(--sans);color:var(--ink);background:var(--paper);padding:10px 12px;margin-top:6px;border-radius:12px}
+#maker-options .engrave-field input {display:block;width:100%;min-width:0;min-height:47px;border:1px solid var(--metal-border);font:400 1rem var(--sans);color:var(--ink);background:var(--paper);padding:10px 12px;margin-top:6px;border-radius:12px}
 #maker-options .ring-size-row select {width:100%;padding:10px 12px;border:1px solid var(--metal-border);border-radius:12px}
 .stage-reset[data-top-budget] {padding:8px 12px;border-radius:30px;background:var(--paper)}
 .maker-actions [data-use] {gap:6px;white-space:nowrap}

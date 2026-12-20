@@ -111,6 +111,55 @@ mobile(async({page,ring,visit,click,text,shot})=>{
   await click('[data-metal=rose]')
   await page.selectOption('#ring-size','14')
   await shot('product-design')
+
+  // The product also has a generic preference listener. It must never save
+  // the first 20 characters of a paste, including when the panel closes.
+  const inscription=choose(etching)
+  const attempt='Ananyalakshmi & Karthik'
+  await inscription.focus()
+  await inscription.evaluate(el=>{
+    window.scrollBy(0,el.getBoundingClientRect().top-350)
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:220})
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  const aboveKeyboard=()=>page.waitForFunction(()=>{
+    const bounds=document.querySelector('.engrave-field').getBoundingClientRect()
+    return bounds.top>=document.querySelector('.site-header').getBoundingClientRect().bottom &&
+      bounds.top>=document.querySelector('.tool-review').getBoundingClientRect().bottom &&
+      bounds.bottom<=visualViewport.height
+  })
+  await aboveKeyboard()
+  await page.keyboard.insertText(attempt)
+  await aboveKeyboard()
+  assert.equal(await inscription.inputValue(),attempt)
+  assert.equal(await inscription.getAttribute('aria-invalid'),'true')
+  assert.equal(await choose('.engraving-sample textPath').textContent(),attempt)
+  assert.match(await text('#inscription-error'),/Remove 3 characters/)
+  await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'))})
+  await click('[data-letter=Serif]')
+  await click('.piece-preferences summary')
+  for (const action of [done,price,'.add-to-bag','[data-breakdown]','.consult-piece','[data-product-action=custom]']) {
+    await click(action)
+    await active('design')
+    assert.ok(await inscription.evaluate(el=>el===document.activeElement))
+    assert.equal(await inscription.inputValue(),attempt)
+  }
+  await click('#menu-toggle')
+  await click('#boutique-menu [href="#/consult"]')
+  assert.ok(await inscription.evaluate(el=>el===document.activeElement))
+  assert.equal(await page.locator('.quote-panel[open]').count(),0)
+  assert.equal(await page.evaluate(()=>JSON.stringify([sessionStorage,localStorage]).includes('Ananyalakshmi')),false)
+  // Typing past the boundary also invalidates the previously valid prefix.
+  await inscription.fill('Ananya & Karthik ’26')
+  await page.keyboard.press('End')
+  await page.keyboard.type('!')
+  assert.equal(await text('[data-count]'),'21 of 20 characters')
+  assert.match(await text('#inscription-error'),/Remove 1 character to continue/)
+  assert.doesNotMatch(await text('.piece-composition'),/Engraved/)
+  await page.keyboard.press('Backspace')
+  assert.equal(await inscription.getAttribute('aria-invalid'),null)
+  assert.equal(await choose('#inscription-error').textContent(),'')
+  assert.match(await text('.piece-composition'),/Engraved/)
   await page.fill(etching,'N + M')
   await click('[data-letter=Modern]')
   await choose('.engraving-sample').evaluate(el=>el.scrollIntoView({block:'center'}))

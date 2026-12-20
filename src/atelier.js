@@ -1,9 +1,9 @@
 import {asset} from './catalogue.js'
-import {quoteFor,gradeNames,grades,originName} from './pricing.js'
+import {quoteFor,gradeNames,grades,originName,hasDiamonds} from './pricing.js'
 import {icon,money,breadcrumbs,href,sheet,escapeHTML as esc} from './view.js'
 import {contextFor} from './value.js'
 import {chooseRingSize} from './services.js'
-import {engravingEditor,stoneChoices,chooseStone,sizing,pickWrist,gradePicker,choicesFor} from './personalise.js'
+import {engravingEditor,attachEngraving,validateEngraving,stoneChoices,chooseStone,sizing,pickWrist,gradePicker,gradeGuide,choicesFor} from './personalise.js'
 import {rememberPreferences,keepEstimate,storePiece,savedPieces,profile} from './preferences.js'
 
 const pricePath='#/customise-price'
@@ -13,7 +13,7 @@ const selectedPhoto=finish=>finish.images.find(photo=>photo.label==='Angled view
 const gem = (name,size='')=>`<span class="bloom-object bloom-${name} ${size}" aria-hidden="true"></span>`
 const titleFor = price => price?'Customise price':'Customise design'
 const pathFor = price => price ? pricePath : designPath
-const campaignFor = price => asset(price?'bloom-price.webp':'bloom-design.webp')
+const campaignFor = price => asset(price?'glow-price.webp':'glow-design.webp')
 
 export function invitations() {
   return `<section class="make-pair shell" aria-label="Customise your jewellery">
@@ -134,11 +134,16 @@ function setBudget(container,piece,selection,initial,apply) {
     } else if(result) {
       answer.innerHTML=`<strong>${money(result.amount)}</strong>${budgetChanges(piece,selection,result.next).map(change=>`<p>${esc(change)}.</p>`).join('')}
         <p>${money(original-result.amount)} less than your current choice.</p>
-        <button type="submit" class="button">Try this combination ${icon('arrow',18)}</button>`
+        <button type="submit" class="button">Try this combination ${icon('arrow',18)}</button>
+        ${result.alternative?`<div class="budget-option">
+          <strong>Keep more gold · ${money(result.alternative.amount)}</strong>
+          <p>${esc(result.alternative.next.preferences.purity||'18 KT')} gold with ${esc(result.alternative.next.preferences.grade||'Classic')} grade.</p>
+          <button class="button button--outline" type="submit" name="choice" value="higher-purity">Try this option</button>
+        </div>`:''}`
     } else {
       answer.innerHTML=`<p>This setting needs a higher budget. Explore pieces closer to your limit or ask a jeweller to adapt it.</p>
         <a class="button" href="${esc(href('#/table/'+piece.type,{budget:value}))}">See other pieces</a>
-        <a class="text-link" href="${esc(href('#/custom',{piece:piece.id,metal:selection.metal,origin:selection.origin,spec:rememberPreferences(selection.preferences)}))}">Ask for a design change</a>`
+        <a class="text-link" href="${esc(href('#/custom',{piece:piece.id,metal:selection.metal,origin:hasDiamonds(piece,selection.preferences)?selection.origin:'',spec:rememberPreferences({...selection.preferences,budget:String(value)})}))}">Ask for a design change</a>`
     }
   }
   field.oninput=assess
@@ -147,7 +152,7 @@ function setBudget(container,piece,selection,initial,apply) {
     if (!result) return
     const cap=field.valueAsNumber
     dialog.close()
-    apply(original<=cap ? selection : result.next,cap)
+    apply(event.submitter?.value==='higher-purity' && result.alternative ? result.alternative.next : result.next,cap)
   }
   assess()
 }
@@ -202,7 +207,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
   const hasFit = ['rings','bracelets'].includes(product.type)
   const editing = ctx.query.edit==='bag'
   const tools = [['metal','metal',price?'Gold purity':'Gold colour']]
-  if(price && diamond) tools.push(['origin','diamonds','Origin'],['grade','loupe','Grade'])
+  if(price && hasDiamonds(product,ctx.selected.preferences)) tools.push(['origin','diamonds','Origin'],['grade','loupe','Grade'])
   if(!price) tools.push(['engrave','engraver','Engraving'],['detail',hasFit?'sizer':'gemstones',hasFit?'Size & detail':'Details'])
   const path=pathFor(price)
   const requested=route.params.get('tool')
@@ -210,7 +215,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
   let selection={...ctx.selected,preferences:{...ctx.selected.preferences}}
   const savedState=history.state?.maker
   const resume=savedState?.path===path&&savedState?.piece===product.id
-  let budget=resume ? savedState.budget : 0
+  let budget=resume ? savedState.budget : Number(selection.preferences.budget || 0)
   const start=resume?contextFor({params:new URLSearchParams(savedState.original)},products,0):ctx
   const initial=quoteFor(product,start.selected)
   container.innerHTML=editorMarkup({price,product,tools,link:start.path,editing})
@@ -218,7 +223,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
   const buttons=sel=>[...container.querySelectorAll(sel)]
   const options=get('#maker-options')
   const image=get('[data-preview-piece]')
-  const query=()=>({...ctx.query,metal:selection.metal,origin:selection.origin,spec:rememberPreferences(selection.preferences)})
+  const query=()=>({...ctx.query,metal:selection.metal,origin:hasDiamonds(product,selection.preferences)?selection.origin:'',spec:rememberPreferences(selection.preferences)})
   const current=()=>quoteFor(product,selection)
   const entered = location.hash
   const press=(value,expected)=>String((value||'')===expected)
@@ -240,13 +245,13 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
       image.src=source
       if(motion) animate(image,[{opacity:.38,transform:'scale(.955)'},{opacity:1,transform:'none'}])
     }
-    get('.make-selected').textContent=[product.finishes.find(f=>f.id===selection.metal).label,prefs.purity||'18 KT',diamond?originName(selection.origin,product):'',diamond?prefs.manual||prefs.grade||'Classic':'',prefs.size?'Size '+prefs.size:''].filter(Boolean).join(' · ')
+    get('.make-selected').textContent=[product.finishes.find(f=>f.id===selection.metal).label,prefs.purity||'18 KT',prefs.stone==='None'?'No stones':diamond?originName(selection.origin,product):'',hasDiamonds(product,prefs)?prefs.manual||prefs.grade||'Classic':'',prefs.size?'Size '+prefs.size:''].filter(Boolean).join(' · ')
     const figure=get('[data-figure]')
     const update=figure.textContent!==money(q.total)
     figure.textContent=money(q.total)
     if(motion&&update) animate(figure,[{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}])
     const difference=initial.total && q.total ? q.total-initial.total : 0
-    get('[data-difference]').textContent= !q.total?'A jeweller will confirm this combination.':
+    get('[data-difference]').textContent= !q.total?(prefs.stone==='None'?'Removing the stones needs a new setting and an individual quote.':'A jeweller will confirm this combination.'):
       budget===q.total?'Exactly your '+money(budget)+' budget':
       budget?money(Math.abs(budget-q.total))+(q.total>budget?' over':' below')+' your '+money(budget)+' budget':
       difference ? money(Math.abs(difference))+(difference>0?' above ':' below ')+'your starting price of '+money(initial.total) :
@@ -265,7 +270,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     get('[data-keep]').textContent=q.total?'Save quote':'Save design'
     const {piece,...fields}=query()
     get('[data-use]').href=href('#/piece/'+piece,fields)
-    get('[data-quote]').href=href('#/piece/'+piece,{...fields,panel:'quote'})
+    get('[data-quote]').href=q.total?href('#/piece/'+piece,{...fields,panel:'quote'}):href('#/consult',query())
     get('[data-switch]').href=href(pathFor(!price),query())
     get('[data-bespoke]').href=href('#/custom',query())
     buttons('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',press(b.dataset.tool,active)))
@@ -286,7 +291,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
         <div class="metal-samples">
           ${product.finishes.map(f=>`<button type="button" data-colour-pick="${f.id}" aria-pressed="${press(selection.metal,f.id)}"><i class="band-sample band-${f.id}" aria-hidden="true"></i>${f.label}</button>`).join('')}
         </div>
-        ${price?`<h3>Gold purity</h3><div class="purity-grid">
+        ${price && prefs.stone==='None'?'<p class="reward-note">This design needs a jeweller’s quote. Choose a finish, then request an estimate or add stones in Customise design.</p>':price?`<h3>Gold purity</h3><div class="purity-grid">
           ${purityChoices.map(kt=>`<button type="button" data-purity="${kt}" aria-pressed="${press(purity,kt)}">${kt}<small>${!q.detail&&kt!=='18 KT'?'Ask':money(preview({},{purity:kt}).total)}</small></button>`).join('')}
         </div>
         <p class="reward-note">${q.detail?'Compare the same weight with different gold content. Other purities use sample rates.':'A jeweller can quote a different gold purity.'}</p>`:
@@ -302,35 +307,11 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
         ${gradeNames.map((grade,i)=>`<button type="button" data-stone-grade="${grade}" aria-pressed="${press(prefs.manual||prefs.grade||'Classic',grade)}">
           <span>${grade}<small>${grades[from][i].join(' · ')}</small></span>
           <strong>${money(preview({},{grade}).total)}</strong></button>`).join('')}</div>
-        <button type="button" class="link-button" data-manual-grade>Fine-tune colour & clarity</button>`
+        ${gradeGuide()}<button type="button" class="link-button" data-manual-grade>Fine-tune colour &amp; clarity</button>`
       get('[data-manual-grade]').onclick=()=>gradePicker(container,product,selection,()=>{drawOptions();refresh()})
     } else if(active==='engrave') {
       options.innerHTML=`<h3>Make it personal</h3>${engravingEditor(prefs)}`
-      const input=get('[data-pref=engraving]')
-      let script=prefs.script||'Script'
-      function etch(){
-        const band=get('.engraving-sample')
-        band.dataset.finish=selection.metal
-        band.dataset.script=script
-        const value=input.value.trim()
-        const text=get('textPath')
-        text.textContent=value||'Yours, always'
-        const label=text.closest('text')
-        label.removeAttribute('textLength')
-        label.removeAttribute('lengthAdjust')
-        if(label.getComputedTextLength()>316) {
-          label.setAttribute('textLength','316')
-          label.setAttribute('lengthAdjust','spacingAndGlyphs')
-        }
-        get('[data-count]').textContent=input.value.length+' / 20'
-        buttons('[data-letter]').forEach(b=>b.setAttribute('aria-pressed',press(b.dataset.letter,script)))
-        setPreference('engraving',value)
-        setPreference('script',value?script:'')
-      }
-      input.oninput=()=>{etch();refresh(false)}
-      buttons('[data-letter]').forEach(b=>b.onclick=()=>{script=b.dataset.letter;etch();refresh(false)})
-      etch()
-      document.fonts.ready.then(()=>{if(input.isConnected)etch()})
+      attachEngraving(options,()=>selection,()=>refresh(false))
     } else {
       options.innerHTML=`${sizing(product,prefs)}
         ${stoneChoices(product,prefs)}`
@@ -366,6 +347,14 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     refresh()
     animate(get('['+attr+'="'+button.getAttribute(attr)+'"] i')||get('['+attr+'="'+button.getAttribute(attr)+'"]'),[{transform:'scale(.92)'},{transform:'scale(1.06)'},{transform:'none'}])
   }
+  // Switching tools rebuilds the editor. Keep the attempt available until
+  // the shopper has shortened it, cleared it or explicitly chosen Reset.
+  get('.maker').addEventListener('click',event=>{
+    const action=event.target.closest('[data-tool],[data-save-piece],[data-keep],[data-use],[data-quote],[data-switch],[data-bespoke],[data-limit]')
+    if (!action || validateEngraving(options)) return
+    event.preventDefault()
+    event.stopPropagation()
+  },true)
   buttons('[data-tool]').forEach(button=>button.onclick=()=>{
     if(active===button.dataset.tool) return
     active=button.dataset.tool
@@ -377,7 +366,7 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
   get('[data-pick]')?.addEventListener('click',()=>pickPiece(container,products,path))
   get('[data-reset]').onclick=()=>{
     selection={...start.selected,preferences:{...start.selected.preferences}}
-    budget=0
+    budget=Number(selection.preferences.budget || 0)
     drawOptions()
     refresh()
     notify('Starting choices restored.')

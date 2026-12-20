@@ -1,4 +1,4 @@
-import {quoteFor} from './pricing.js'
+import {hasDiamonds, quoteFor} from './pricing.js'
 import {profile,savedPieces} from './preferences.js'
 
 // Shared linework for navigation, controls and the jeweller's mark.
@@ -74,7 +74,7 @@ export function pieceCard(product, link, image = product.finishes[0].images[0], 
   const options=profile()
   const [base,query]=link.split('?')
   const fields=new URLSearchParams(query)
-  const origin=product.material==='gold'?'':selection.origin||fields.get('origin')||options.origin||'lab'
+  const origin=hasDiamonds(product,selection.preferences)?selection.origin||fields.get('origin')||options.origin||'lab':''
   if(!fields.has('metal')&&options.metal&&!compact){
     const other=product.finishes.find(f=>f.id===options.metal)
     if(other) {
@@ -83,22 +83,27 @@ export function pieceCard(product, link, image = product.finishes[0].images[0], 
     }
   }
   if(origin && options.origin && !compact) fields.set('origin',origin)
+  // Carry the actual photograph into the gallery, including worn and side views.
+  const finish = product.finishes.find(f => f.images.includes(image)) || product.finishes[0]
+  const photoIndex = finish.images.indexOf(image)
+  if (photoIndex >= 0 && (product.type === 'rings' || photoIndex)) fields.set('view', photoIndex + 1)
   link=base+(fields.size?'?'+fields:'')
   const price=quoteFor(product,{...selection,origin}).total
   const safeName = escapeHTML(product.name)
-  const basis=price===null||product.material==='gold'?'':origin==='natural'?'Natural':'Lab-grown'
+  const basis=price===null||!origin?'':origin==='natural'?'Natural':'Lab-grown'
   const estimate=`<span class="piece-card__price">${money(price)}</span>${basis?`<small class="card-basis">${basis}</small>`:''}`
-  const finish = product.finishes.find(f => f.images.includes(image)) || product.finishes[0]
   const saved = Boolean(savedPieces(product)[0])
   const onModel = isModelView(image.label)
+  const focusRing = image.focalPoint==='ring' && onModel
   const reference = product.sameName ? `<span class="visually-hidden">Reference ${escapeHTML(product.sourceId)}</span>` : ''
-  return `<div class="jewel-card" data-product="${escapeHTML(product.id)}">
+  return `<div class="jewel-card" data-product="${escapeHTML(product.id)}"${focusRing?' data-ring-closeup':''}>
     <a class="piece-card" href="${escapeHTML(link)}" data-piece-link="${escapeHTML(product.id)}">
       <div class="piece-card__image">
         <img class="${onModel ? 'on-model' : ''}" src="${escapeHTML(image.src)}" alt="" loading="lazy" decoding="async" width="600" height="600">
       </div>
       <div class="piece-card__info">
         <h3>${safeName}${reference}</h3>
+        ${product.finishes.some(f=>f.images.some(i=>i.reference))?`<small class="card-reference"${image.reference?'':' hidden'}>Fit reference · colour may vary</small>`:''}
         <div class="piece-card__amount">${estimate}</div>
       </div>
     </a>
@@ -171,6 +176,7 @@ export const discoveryEdits = [
 // The first screen should reflect the collection image. Restrict every selection
 // to actual members and leave the remaining products in catalogue order.
 const heroPicks = {
+  'golden-hour': ['brilliant-row-huggie-earrings',ringBand,'luminary-crown-solitaire-pendant','bezel-circle-tennis-bracelet'],
   nyx: ['blooming-petal-halo-dangler-earrings','double-crown-pear-engagement-ring',
     'cascading-teardrop-diamond-danglers','orbital-halo-cluster-pendant',
     'floral-crown-drop-earrings','emerald-row-tennis-bracelet', 'celestial-bezel-halo-solitaire-ring'],
@@ -200,17 +206,22 @@ export function indexCollections(products) {
   }
 }
 
+// The Golden Hour atlas starts with pendants. Its last tile is a pair of
+// bands, so the gift link uses the boxed ring from the gift finder instead.
 const categoryTiles = [
-  ['Rings', 'rings'], ['Earrings', 'earrings'], ['Pendants', 'pendants'],
-  ['Bracelets', 'bracelets'], ['Pendant sets', 'pendant-sets'], ['Gifts', 'gifts'],
+  ['Rings', 'rings', 2], ['Earrings', 'earrings', 1], ['Pendants', 'pendants', 0],
+  ['Bracelets', 'bracelets', 3], ['Pendant sets', 'pendant-sets', 4], ['Gifts', 'gifts'],
 ]
 
 export function categoryGrid(media) {
   const golden = document.documentElement.dataset.design==='golden-hour'
+  const atlas = golden ? media.glowTiles : media.categories
   return `<nav class="jewel-types" aria-label="Shop by category">
-    ${categoryTiles.map(([label, slug], i) => `
+    ${categoryTiles.map(([label, slug, crop], i) => `
       <a href="${slug === 'gifts' ? '#/gifts' : '#/table/' + slug}">
-        <span class="category-photo">${golden && i===5?`<img class="category-gift" src="${media.keepsake}" alt="" width="1860" height="846">`:`<img class="category-photo--${golden?[2,1,0,3,4][i]:i}" src="${golden?media.glowTiles:media.categories}" alt="" width="1536" height="1024">`}</span>
+        <span class="category-photo">${golden && slug === 'gifts'
+          ? `<img class="category-gift" src="${escapeHTML(media.keepsake)}" alt="" width="1860" height="846">`
+          : `<img class="category-photo--${golden ? crop : i}" src="${escapeHTML(atlas)}" alt="" width="1536" height="1024">`}</span>
         <span>${label}</span>
       </a>`).join('')}
     </nav>`
