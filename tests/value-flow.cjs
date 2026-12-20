@@ -119,7 +119,7 @@ mobile(async ({page,ring,visit,click,text,shot}) => {
   await fits()
   await click('[data-valuation]')
   assert.match(await page.inputValue('[name=interest]'),/Reuse/)
-  await page.fill('[name=description]','Gold band with two stones')
+  await page.getByRole('textbox',{name:'Describe your piece'}).fill('Gold band with two stones')
   await page.fill('[name=name]','Preview shopper')
   await click('.service-panel [type=submit]')
   await click('[data-preview-request]')
