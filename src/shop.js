@@ -1,6 +1,5 @@
-import {productInvitations} from './atelier.js'
 import {profile} from './preferences.js'
-import {quoteHeading,customise,serviceLinks,attachDesign,quoteSheet} from './personalise.js'
+import {quoteHeading,gradeControl,customise,serviceLinks,attachDesign} from './personalise.js'
 import {gradeNames,quoteFor} from './pricing.js'
 import {productTypes, media} from './catalogue.js'
 import {addToBag, findBagItem, updateBagItem} from './commerce.js'
@@ -336,7 +335,6 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
         <section class="gallery" aria-label="Photos of ${escapeHTML(product.name)}">
           <div class="gallery__stage">
             <div class="gallery__strip"></div>
-            <span aria-hidden="true" class="gallery__count"></span>
             ${back}
             <button type="button" class="save-piece" aria-label="Save to shortlist">${icon('heart')}</button>
             <button type="button" class="piece-share" aria-label="Share this piece" data-share-piece>${icon('share',19)}</button>
@@ -344,6 +342,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
             <span aria-hidden="true" class="gallery__enlarge">${icon('expand',18)}</span>
           </div>
           <div class="gallery__choices" role="group" aria-label="Photo angles"></div>
+          <span class="visually-hidden gallery__count" role="status" aria-atomic="true"></span>
         </section>
         <div class="product-lead">
           ${editing ? `<p class="editing-caption">${original ? original.qty > 1 ? 'Editing all ' + original.qty + ' pieces in this bag item' : 'Editing a piece in your bag' : 'Your bag has changed. Open it to review your pieces.'}</p>` : ''}
@@ -352,24 +351,28 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
         </div>
         <section class="product-info" aria-label="Price and jewellery options">
           ${quoteHeading(product)}
+          <div class="action-slot">
+            <div class="product-actions">
+              ${editing ? '<a class="button button--outline cancel-edit" href="#/bag">Cancel</a>' :
+                `<a class="button button--outline consult-piece" data-product-action="consult" href="#/consult">${icon('chat',19)} Consult</a>`}
+              <button class="button add-to-bag" type="button">${editing ? 'Update bag' : 'Add to bag'}<span data-action-price></span></button>
+              <a class="button view-after-add" href="#/bag" hidden>View bag ${icon('arrow',19)}</a>
+            </div>
+          </div>
+          ${gradeControl(product)}
           <fieldset class="piece-options metal-options">
-            <legend>Gold colour</legend>
+            <legend class="visually-hidden">Gold colour</legend>
+            <div class="finish-heading">
+              <span aria-hidden="true">Gold colour</span>
+              <a class="price-options" data-product-action="customise-price" href="#/customise-price">
+                <span data-purity-name>18 KT</span> · Price options ${icon('right',15)}
+              </a>
+            </div>
             <div class="option-row">
               ${product.finishes.map(({id, label}) => `<button type="button" data-metal="${escapeHTML(id)}" aria-pressed="false"><span class="metal-dot metal-dot--${escapeHTML(id)}" aria-hidden="true"></span>${escapeHTML(label)}</button>`).join('')}
             </div>
           </fieldset>
-          ${productInvitations()}
-          ${customise(product,preferences)}
-          <div class="product-actions">
-            ${editing ? '<a class="button button--outline cancel-edit" href="#/bag">Cancel</a>' :
-              `<a class="button button--outline consult-piece" data-product-action="consult" href="#/consult">${icon('chat',19)} Consult</a>`}
-            <button class="button add-to-bag" type="button">${editing ? 'Update bag' : 'Add to bag'}<span data-action-price></span></button>
-            <a class="button view-after-add" href="#/bag" hidden>View bag ${icon('arrow',19)}</a>
-          </div>
-          <div class="piece-service-links">
-            <a class="text-link product-custom" data-product-action="custom" href="#/custom">Design a similar ${singular} ${icon('arrow',16)}</a>
-            <a class="text-link" data-product-action="consult" href="#/consult">Ask a jeweller ${icon('chat',18)}</a>
-          </div>
+          ${customise(product,preferences,singular)}
           ${serviceLinks(product)}
           <label class="share-fallback" hidden>Product link to share<input type="url" readonly></label>
           <div class="product-notes">
@@ -452,7 +455,7 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
       if (!selected) slide.setAttribute('aria-hidden', 'true')
     })
     choices.hidden = photoCount.hidden = finish.images.length <= 1
-    photoCount.textContent = `${viewIndex + 1} / ${finish.images.length}`
+    photoCount.textContent = `Photo ${viewIndex + 1} of ${finish.images.length}`
     for (const button of choices.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.view) === viewIndex))
     }
@@ -701,9 +704,34 @@ export function mountPiece(container, {products, route, catalogueDate, notify, u
       area.scrollIntoView({block:'start'})
     }
   })
+  // Both layouts use the same two controls. Only the optional inline
+  // layout needs to detect when the buttons scroll behind the header.
+  const slot = container.querySelector('.action-slot')
+  const inline = document.documentElement.dataset.purchasePosition === 'inline'
+  const observeSlot = inline ? new IntersectionObserver(([entry])=>{
+    if (!slot.isConnected) return
+    slot.classList.toggle('past', !entry.isIntersecting && entry.boundingClientRect.bottom <= 63)
+  },{rootMargin:'-62px 0px 0px 0px'}) : null
+  observeSlot?.observe(slot)
+  // A focused engraving field can also be using a hardware keyboard.
+  // Only hide the floating actions when the on-screen keyboard takes space.
+  const viewport = window.visualViewport
+  function syncKeyboard() {
+    const field = document.activeElement
+    const typing = container.contains(field) && field.matches('input,textarea,[contenteditable="true"]')
+    const obscured = viewport && window.innerHeight - viewport.height * viewport.scale > 120
+    slot.classList.toggle('keyboard-active', Boolean(typing && obscured))
+  }
+  viewport?.addEventListener('resize', syncKeyboard)
+  container.addEventListener('focusin', syncKeyboard)
+  container.addEventListener('focusout', syncKeyboard)
   const unwatch = watchShortlist(syncSaveButton)
   return () => {
     cancelAnimationFrame(openPanel)
+    observeSlot?.disconnect()
+    viewport?.removeEventListener('resize', syncKeyboard)
+    container.removeEventListener('focusin', syncKeyboard)
+    container.removeEventListener('focusout', syncKeyboard)
     unwatch()
     personalisation.cleanup()
     if (dialog.open) dialog.close()
@@ -875,8 +903,7 @@ function openQuickView(card, product, initial, catalogueDate) {
       <div class="quick-photo"><img alt="" width="480" height="480"></div>
       <div class="quick-info">
         <h2 id="quick-name">${escapeHTML(product.name)}</h2>
-        <div class="quick-estimate"><strong data-quick-price></strong>
-        <button type="button" data-quick-quote class="link-button" aria-haspopup="dialog">View quote ${icon('right',16)}</button></div>
+        <div class="quick-estimate"><strong data-quick-price></strong></div>
         <p>${product.byRequest?'Request a price from the jeweller':'Estimate · '+catalogueDate}</p>
         <fieldset class="piece-options metal-options"><legend>Gold colour</legend>
           <div class="option-row">${product.finishes.map(f => `
@@ -917,9 +944,7 @@ function openQuickView(card, product, initial, catalogueDate) {
     if(e.target.closest('dialog')!==dialog)return
     const target = e.target.closest('button,a')
     if (e.target === dialog || target?.matches('a,[data-close]')) return dialog.close()
-    if (target?.matches('[data-quick-quote]')) {
-      quoteSheet(dialog,product,{metal:finish.id,origin,preferences:{}})
-    } else if (target?.matches('[data-finish]')) {
+    if (target?.matches('[data-finish]')) {
       finish = product.finishes.find(f => f.id === target.dataset.finish)
       changeCardFinish(card, finish)
       render()
@@ -946,17 +971,13 @@ function openQuickView(card, product, initial, catalogueDate) {
 
 export function bindPieceCards(container, {products, notify, updateSavedCount, catalogueDate}) {
   container.addEventListener('click', event => {
-    const tool = event.target.closest('.card-tools button, [data-card-quote]')
+    const tool = event.target.closest('.card-tools button')
     const card = tool?.closest('[data-product]')
     if (!card) return
     const product = products.find(p => p.id === card.dataset.product)
     const colour = tool.dataset.colour || card.querySelector('[data-colour][aria-pressed="true"]').dataset.colour
     const finish = product.finishes.find(f => f.id === colour)
-    if (tool.matches('[data-card-quote]')) {
-      const params=new URLSearchParams(card.querySelector('[data-piece-link]').hash.split('?')[1])
-      const origin=product.material==='gold'?'':params.get('origin')==='natural'?'natural':'lab'
-      quoteSheet(container,product,{origin,metal:finish.id,preferences:recallPreferences(params.get('spec'))})
-    } else if (tool.matches('[data-colour]')) {
+    if (tool.matches('[data-colour]')) {
       changeCardFinish(card, finish)
     } else if (tool.matches('.card-heart')) {
       const saved = savedPieces(product)[0]

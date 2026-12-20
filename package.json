@@ -1,12 +1,12 @@
 {
   "name": "mycarat-bloom-theme",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build.cjs",
     "preview": "node scripts/preview.cjs",
-    "test": "node tests/quotes.mjs && node tests/discovery.cjs && node tests/customise.cjs && node tests/journeys.cjs && node tests/services.cjs && node tests/routes.cjs",
+    "test": "node tests/quotes.mjs && node tests/discovery.cjs && node tests/customise.cjs && node tests/journeys.cjs && node tests/services.cjs && node tests/presentation.cjs && node tests/routes.cjs",
     "check": "shopify theme check",
     "test:shop": "node tests/journeys.cjs"
   },

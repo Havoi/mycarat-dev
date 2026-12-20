@@ -55,6 +55,7 @@ function serve() {
       }
       if (pathname === '/favicon.ico') {res.writeHead(204); res.end(); return}
       const context = {}
+      if (searchParams.get('purchase') === 'inline') context.settings = {brand_name:'My Carat',purchase_position:'inline'}
       let name = 'index'
       if (pathname.startsWith('/pages/')) {
         const handle = pathname.slice(7)

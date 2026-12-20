@@ -236,8 +236,6 @@ html:has(dialog[open]){overflow:hidden}
 .piece-card__info h3{flex:0 0 100%}
 .piece-card__info .card-basis{margin:0}
 .piece-try{left:14px;bottom:14px;transform:none}
-.gallery .gallery__count{bottom:16px;left:50%;transform:translateX(-50%);background:none;color:var(--ink);text-shadow:0 0 6px white,0 0 7px white}
-.gallery__stage:has(.gallery__frame .on-model) .gallery__count{background:var(--paper)}
 .stage-type .quiz-choices .finder-object{background:transparent}
 .stage-occasion .quiz-choices button:last-of-type:not(:first-child){align-self:stretch}
 @media(max-width:480px){
@@ -274,14 +272,8 @@ html:has(dialog[open]){overflow:hidden}
 .piece-preferences{scroll-margin-top:calc(var(--header-size) + 8px)}
 
 /* The price is also a shortcut into the item's quote. */
-.card-estimate{display:flex;align-items:center;gap:2px 7px;max-width:100%;min-height:40px;padding:4px 0;margin:0 0 -5px;text-align:left;color:var(--claret);background:none;border:0;flex-wrap:wrap;cursor:pointer}
-.card-estimate .piece-card__price{font-size:clamp(.94rem,1.12vw,1.08rem);font-variant-numeric:tabular-nums}
-.card-estimate .card-basis{margin:0;font-size:.75rem}
-.card-estimate svg{flex-shrink:0;color:var(--claret)}
-.card-estimate:is(:hover,:focus-visible) .piece-card__price{text-decoration:underline;text-underline-offset:.25em}
 .quote-related{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 15px}
-.quote-related .text-link,.quote-panel .quote-customise{font-size:.9rem}
-@media(max-width:375px){.card-estimate{gap:1px 4px}.card-estimate .piece-card__price{font-size:.875rem}.card-estimate svg{width:12px}}
+.quote-related .text-link{font-size:.9rem}
 
 /* Gift notes are a request in the draft, with a private local preview. */
 .gift-request{margin-top:15px}

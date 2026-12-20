@@ -95,8 +95,8 @@ function linesFromBag(bag, products) {
 
 export function rewardsBalance(){return goldback(readStore().rewards)}
 function applied(amount, store = readStore()) {
-  const {available} = goldback(store.rewards)
-  return {...rewardTotals(amount,available,paymentPreferences().goldback), available}
+  const {available,membership} = goldback(store.rewards)
+  return {...rewardTotals(amount,available,paymentPreferences().goldback,membership.current.rate), available}
 }
 export function bagEstimate(products){return total(linesFromBag(readStore().bag,products))}
 export function orderCount(){return readStore().orders.length}

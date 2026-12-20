@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code | escape }}" data-design="bloom"
+      data-purchase-position="{{ settings.purchase_position | default: 'docked' | escape }}"
       data-assets="{{ 'bloom.js' | asset_url | split: 'bloom.js' | first | escape }}"
       data-home="{{ routes.root_url | escape }}" data-page-type="{{ request.page_type | escape }}"
       data-brand="{{ settings.brand_name | default: shop.name | escape }}">
@@ -17,7 +18,8 @@
     {{ 'bloom-sans.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
     {% style %}
       :root {
-        --treasures: url('{{ 'bloom-treasures.webp' | asset_url }}');
+        --bloom-tools: url('{{ 'bloom-tools.webp' | asset_url }}');
+        --bloom-materials: url('{{ 'bloom-materials.webp' | asset_url }}');
       }
       @font-face { font-family: 'Cormorant Garamond'; src: url('{{ 'cormorant-garamond-latin.woff2' | asset_url }}') format('woff2'); font-weight: 400 600; font-display: swap; }
       @font-face { font-family: 'DM Sans'; src: url('{{ 'bloom-sans.woff2' | asset_url }}') format('woff2'); font-weight: 100 900; font-display: swap; }

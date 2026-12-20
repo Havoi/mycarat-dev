@@ -396,7 +396,7 @@ function startForm(container, kind, media, ctx) {
   return () => { ++photoSequence; releaseUrls() }
 }
 
-export function mountServices(container,{route,media,products,bag}) {
+export function mountServices(container,{route,media,products,bag,member}) {
   const ctx=contextFor(route,products,bag)
   switch (route.path) {
     case base + '/appointment': return startForm(container,'appointment',media,ctx)
@@ -404,7 +404,7 @@ export function mountServices(container,{route,media,products,bag}) {
     case base + '/exchange/request': return startForm(container,'exchange',media,ctx)
     case base + '/returns': return mountAftercare(container,route,products,media)
     case base + '/guide': return mountGuide(container,route.params.get('topic'))
-    case base + '/goldback': return mountRewards(container,media,ctx)
+    case base + '/goldback': return mountRewards(container,ctx,member)
     default: container.innerHTML = directory(media)
   }
 }

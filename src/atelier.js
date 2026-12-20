@@ -3,7 +3,7 @@ import {quoteFor,gradeNames,grades,originName} from './pricing.js'
 import {icon,money,breadcrumbs,href,sheet,escapeHTML as esc} from './view.js'
 import {contextFor} from './value.js'
 import {chooseRingSize} from './services.js'
-import {engravingEditor,sizing,pickWrist,quoteSheet,gradePicker,choicesFor} from './personalise.js'
+import {engravingEditor,sizing,pickWrist,gradePicker,choicesFor} from './personalise.js'
 import {rememberPreferences,keepEstimate,storePiece,savedPieces,profile} from './preferences.js'
 
 const pricePath='#/customise-price'
@@ -23,15 +23,6 @@ export function invitations() {
       <img loading="lazy" width="1122" height="1402" src="${campaignFor(price)}" alt="">
     </a>`).join('')}
   </section>`
-}
-
-export function productInvitations() {
-  return `<nav class="make-choices" aria-label="Customisation">
-    ${[true,false].map(price=>`<a href="${pathFor(price)}" data-product-action="${pathFor(price).slice(2)}">
-      <span>Customise <strong>${price?'price':'design'}</strong></span>${gem(price?'metal':'purse')}
-      ${icon('arrow',17)}
-    </a>`).join('')}
-  </nav>`
 }
 
 function startingPath(path,product,saved) {
@@ -104,12 +95,12 @@ function landing(container,price,products) {
       <h2>${price?'What changes the price?':'What’s on your mind?'}</h2>
       ${(price ? [
         ['metal','Gold purity','Compare 9, 14, 18 and 22 KT gold.',sample+'&tool=metal'],
-        ['diamond','Diamond origin','Try a natural or lab-grown stone.',sample+'&tool=origin'],
-        ['purse','Diamond grade','Compare colour and clarity combinations.',sample+'&tool=grade']
+        ['diamonds','Diamond origin','Try a natural or lab-grown stone.',sample+'&tool=origin'],
+        ['loupe','Diamond grade','Compare colour and clarity combinations.',sample+'&tool=grade']
       ] : [
         ['metal','A favourite finish','Try rose, yellow or white gold.',sample+'&tool=metal'],
-        ['purse','A personal detail','Preview an inscription in three styles.',sample+'&tool=engrave'],
-        ['diamond','An entirely new piece','Share a photo, sketch or description.','#/custom?inspiration=sketch']
+        ['engraver','A personal detail','Preview an inscription in three styles.',sample+'&tool=engrave'],
+        ['gemstones','An entirely new piece','Share a photo, sketch or description.','#/custom?inspiration=sketch']
       ]).map(([art,label,copy,url])=>`<a href="${esc(url)}">${gem(art)}<span>${label}<small>${copy}</small></span>${icon('right',18)}</a>`).join('')}
     </section>
     <a class="bouquet studio-other" href="${other}"><span>${icon('shine',18)}</span><div>${titleFor(!price)}<small>${price?'Add an engraving or request a setting.':'Compare your options within a budget.'}</small></div>${icon('arrow',20)}</a>
@@ -204,7 +195,7 @@ function editorMarkup({price,product,tools,link,editing}) {
           <div><span>Estimated total</span><strong data-figure role="status"></strong></div>
           <p data-difference></p>
           <div class="maker-support">
-            <button type="button" class="link-button" data-quote>Price breakdown</button>
+            <a class="text-link" data-quote>See product quote</a>
             <button type="button" class="link-button" data-limit>Set a budget</button>
           </div>
           <p class="reward-note" data-check></p>
@@ -228,8 +219,8 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
   const hasFit = ['rings','bracelets'].includes(product.type)
   const editing = ctx.query.edit==='bag'
   const tools = [['metal','metal',price?'Gold purity':'Gold colour']]
-  if(price && diamond) tools.push(['origin','diamond','Origin'],['grade','purse','Grade'])
-  if(!price) tools.push(['engrave','purse','Engraving'],['detail','diamond',hasFit?'Size & detail':'Details'])
+  if(price && diamond) tools.push(['origin','diamonds','Origin'],['grade','loupe','Grade'])
+  if(!price) tools.push(['engrave','engraver','Engraving'],['detail',hasFit?'sizer':'gemstones',hasFit?'Size & detail':'Details'])
   const path=pathFor(price)
   const requested=route.params.get('tool')
   let active=tools.some(([id])=>id===requested)?requested:'metal'
@@ -286,11 +277,12 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     if (motion&&update) animate(get('[data-use-total]'),[{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}])
     get('[data-limit]').hidden=!q.total
     get('[data-limit]').textContent=budget?'Edit budget':'Set a budget'
-    get('[data-quote]').textContent=q.total?'Price breakdown':'Request a quote'
+    get('[data-quote]').textContent=q.total?'See product quote':'Request a quote'
     get('[data-check]').textContent=[q.basis==='preview'?'Sample gold rate.':'',q.review.length?'Confirm '+q.review.join(', ')+' with a jeweller.':''].filter(Boolean).join(' ')
     get('[data-keep]').textContent=q.total?'Save quote':'Save design'
     const {piece,...fields}=query()
     get('[data-use]').href=href('#/piece/'+piece,fields)
+    get('[data-quote]').href=href('#/piece/'+piece,{...fields,panel:'quote'})
     get('[data-switch]').href=href(pathFor(!price),query())
     get('[data-bespoke]').href=href('#/custom',query())
     buttons('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',press(b.dataset.tool,active)))
@@ -308,8 +300,8 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     const purity=prefs.purity||'18 KT'
     if(active==='metal') {
       options.innerHTML=`<h3>Choose your gold</h3>
-        <div class="metal-balls">
-          ${product.finishes.map(f=>`<button type="button" data-colour-pick="${f.id}" aria-pressed="${press(selection.metal,f.id)}"><i class="gold-ball ball-${f.id}" aria-hidden="true"></i>${f.label}</button>`).join('')}
+        <div class="metal-samples">
+          ${product.finishes.map(f=>`<button type="button" data-colour-pick="${f.id}" aria-pressed="${press(selection.metal,f.id)}"><i class="band-sample band-${f.id}" aria-hidden="true"></i>${f.label}</button>`).join('')}
         </div>
         ${price?`<h3>Gold purity</h3><div class="purity-grid">
           ${purityChoices.map(kt=>`<button type="button" data-purity="${kt}" aria-pressed="${press(purity,kt)}">${kt}<small>${!q.detail&&kt!=='18 KT'?'Ask':money(preview({},{purity:kt}).total)}</small></button>`).join('')}
@@ -417,7 +409,6 @@ function workshop(container,{price,products,route,ctx,notify,updateSavedCount}) 
     refresh()
     notify('Your quote is '+money(current().total)+'.')
   })
-  get('[data-quote]').onclick=()=>quoteSheet(container,product,selection,current())
   function saveDesign() {
     const stored=storePiece(product.id,{...selection,time:Date.now()})
     updateSavedCount()

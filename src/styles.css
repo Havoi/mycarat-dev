@@ -1201,13 +1201,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .product-view { width: min(100% - 2 * var(--edge), 1280px); }
 .gallery__slide img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
 .gallery__slide img.on-model, .gallery-thumb img.on-model { object-fit: cover; mix-blend-mode: normal; }
-.gallery__count, .gallery__enlarge, .save-piece, .gallery .mobile-table-return {
+.gallery__enlarge, .save-piece, .gallery .mobile-table-return {
   display: inline-flex; align-items: center; justify-content: center;
   position: absolute; background: var(--paper); border: 0; color: var(--ink);
   height: 42px; width: 42px; padding: 0; border-radius: 50%;
 }
-.gallery__count, .gallery__enlarge { pointer-events: none; bottom: 14px; }
-.gallery__count { left: 16px; border-radius: 2px; font-size: .8rem; font-variant-numeric: tabular-nums; height: auto; padding-block: 4px; width: 54px; }
+.gallery__enlarge { pointer-events: none; bottom: 14px; }
 .gallery__enlarge { right: 14px; }
 .gallery .mobile-table-return, .save-piece { top: 14px; }
 .gallery .mobile-table-return { left: 14px; }
@@ -1247,16 +1246,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .product-info .piece-tools { margin-top: 0; }
 .related-pieces h2 { font: 500 clamp(1.95rem,3vw,3rem)/1.15 var(--display); }
 @media (max-width: 760px) {
-  body[data-page="piece"] { --tabs: calc(72px + env(safe-area-inset-bottom)); padding-block-end: var(--tabs); }
+  body[data-page="piece"] { --tabs: calc(88px + env(safe-area-inset-bottom)); padding-block-end: var(--tabs); }
   body[data-page="piece"] #content > :first-child { animation: none; }
   .product-layout { row-gap: 10px; }
   .gallery { margin-inline: calc(-1 * var(--edge)); margin-bottom: 8px; }
   .gallery__slide img { aspect-ratio: 1.22; height: clamp(243px, 35svh, 448px); }
   .gallery__slide img.on-model { object-position: center 50%; }
-  .product-actions {
-    position: fixed; z-index: 26; inset: auto 0 0; background: var(--paper); border-top: 1px solid var(--light-line);
-    padding: 10px var(--edge) calc(10px + env(safe-area-inset-bottom));
-  }
   .product-actions .button { gap: 8px; }
 
 }

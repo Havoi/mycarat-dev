@@ -1,4 +1,4 @@
-import {pointsLabel,earnPercent} from './goldback.js'
+import {pointsLabel,levels,membership,rewardTotals,earnedValue} from './goldback.js'
 import {icon, sheet, money, href, breadcrumbs, escapeHTML as esc} from './view.js'
 import {catalogueDate, quoteFor} from './pricing.js'
 import {recallPreferences, rememberPreferences} from './preferences.js'
@@ -215,63 +215,82 @@ export function mountExchange(container,media,ctx) {
   origin();update()
 }
 
-export function mountRewards(container,media,ctx){
-  const tiers = [
-    ['Bronze','From your first purchase','1%'],
-    ['Silver','From ₹50,000 a year','2%'],
-    ['Gold','From ₹2,00,000 a year','3%'],
-  ]
-  const rate = earnPercent
-  const estimate = ctx.amount || 50000
-  const returnLabel = ctx.piece ? 'Return to this piece' : ctx.path==='#/bag' ? 'Return to bag' : 'Explore jewellery'
-  container.innerHTML = `<div class="shell goldback-page rewards-page">
+export function mountRewards(container,ctx,member){
+  const {current,next,spend}=member.membership
+  const inBag=ctx.path==='#/bag'
+  const returnLabel=ctx.piece?'Return to this piece':inBag?'Return to bag':'Explore jewellery'
+  const amount=inBag?rewardTotals(ctx.amount,member.available,paymentPreferences().goldback,current.rate).due:ctx.amount
+  const estimate=amount===null || (!inBag && !ctx.piece) ? 10000 : amount
+  const levelRows=levels.map(level=>`<tr ${level===current?'class="level-current"':''}>
+    <th scope="row">${level.name}${level===current?' <span class="you-label">You</span>':''}</th>
+    <td>${level.minimum?'From '+money(level.minimum):'Below '+money(levels[1].minimum)}</td>
+    <td>${level.rate}%</td>
+  </tr>`).join('')
+  container.innerHTML=`<div class="shell goldback-page rewards-page">
     ${trailFor('GoldBack rewards')}
     <div class="rewards-spread">
-      <section class="reward-poster">
-        <div><p class="value-kicker">My Carat membership</p>
-          <h1>Meet <em>GoldBack</em></h1>
-          <p>Earn points when you shop. Use them to take a little off your next piece.</p>
+      <header class="reward-poster">
+        <div><p class="value-kicker">My Carat rewards</p>
+          <h1>Gold<em>Back</em></h1>
+          <p>Earn points when you shop. Use 100 points for ₹1 off your next order.</p>
           <a class="button" href="${esc(href('#/wallet',ctx.query))}">Open wallet ${icon('arrow',17)}</a>
         </div>
         <span class="bloom-object bloom-coins" aria-hidden="true"></span>
-      </section>
-      <section class="reward-earn" aria-label="Estimated rewards">
-        ${ctx.markup}
-        <h2>What could you earn?</h2>
-        <p>See a sample reward for each membership tier.</p>
-        <label for="earn-amount">Purchase amount in rupees</label>
-        <input type="number" inputmode="numeric" min="1" max="99999999" id="earn-amount" value="${estimate}">
-        <div class="reward-tiers" role="group" aria-label="Membership tier">
-          ${tiers.map(([name,spend,pct],i)=>`<button type="button" data-rate="${i+1}" aria-pressed="${i+1===rate}">${name}<strong>${pct}</strong></button>`).join('')}
+      </header>
+      <section class="level-guide" aria-labelledby="level-title">
+        <h2 id="level-title">Membership levels</h2>
+        <p>Bronze, Silver and Gold are loyalty levels. Your yearly spend moves you up automatically, whichever metal you choose.</p>
+        <table class="member-levels" aria-label="Membership by annual spend">
+          <thead><tr><th scope="col">Level</th><th scope="col">Annual spend</th><th scope="col">Earn</th></tr></thead>
+          <tbody>${levelRows}</tbody>
+        </table>
+        <div class="level-progress">
+          <div><strong>${current.name} member</strong><span>Sample account</span></div>
+          <p>${money(spend)} in eligible purchases this year</p>
+          ${next?`<progress value="${spend}" max="${next.minimum}" aria-label="Eligible spend towards ${next.name} membership"></progress>
+            <p>${money(next.minimum-spend)} more to unlock ${next.name} and earn ${next.rate}%.</p>`:
+            '<p>You’ve reached the highest level. Earn 3% on eligible purchases.</p>'}
         </div>
-        <p class="reward-threshold"></p>
-        <div class="earn-result" role="status"></div>
+        <details class="member-benefits"><summary>Compare member benefits ${icon('plus',17)}</summary>
+          <dl>${levels.map(level=>`<div><dt>${level.name}</dt><dd>${level.perks}</dd></div>`).join('')}</dl>
+        </details>
+      </section>
+      <section class="reward-earn" aria-labelledby="earn-title">
+        <h2 id="earn-title">What could you earn?</h2>
+        <p>As a ${current.name} member, you earn ${current.rate}% on the amount you pay after using any GoldBack.</p>
+        ${ctx.markup}
+        <label for="earn-amount">${inBag&&amount!==null?'Bag total after rewards':ctx.piece&&amount?'Price of this piece':'Try a purchase amount'}<span class="visually-hidden"> in rupees</span></label>
+        <div class="reward-field"><span aria-hidden="true">₹</span>
+          <input type="number" inputmode="numeric" step="1" min="0" max="99999999" id="earn-amount" value="${estimate}"></div>
+        <div class="earn-result" aria-live="polite" aria-atomic="true"></div>
         <a class="text-link" href="${esc(ctx.path)}">${returnLabel} ${icon('arrow',18)}</a>
       </section>
       <section class="reward-how">
-        <h2>How it works</h2>
+        <h2>Using your points</h2>
         <ol class="how-steps">
-          <li><strong>Choose a piece</strong>See your estimated GoldBack when you review your bag.</li>
-          <li><strong>Earn points</strong>Your wallet shows what each purchase earned and what you’ve used.</li>
-          <li><strong>Choose an amount</strong>Use 100 points for ₹1 off. You can change or remove the amount before confirming.</li>
+          <li><strong>Check your wallet</strong>See your available GoldBack and the points each order earned.</li>
+          <li><strong>Apply it in your bag</strong>Use all or part of your balance. Check the new total before you confirm.</li>
         </ol>
-        <p class="reward-note">This preview uses a sample Silver membership. Purchase eligibility and rates are subject to confirmation.</p>
+        <p class="reward-note">Sample rewards and spending history. The jeweller confirms eligible purchases and member benefits.</p>
         ${source('goldback','Read programme details')}
       </section>
     </div></div>`
   const input=container.querySelector('#earn-amount')
-  let selected=rate
+  const result=container.querySelector('.earn-result')
   function calc(){
     const value=input.valueAsNumber
-    container.querySelector('.reward-threshold').textContent=tiers[selected-1][1]
-    const earned=Math.floor(value*selected/100)
-    container.querySelector('.earn-result').innerHTML=value > 0 && input.validity.valid
-      ? `<span>Estimated GoldBack</span><strong>${money(earned)}</strong><small>${pointsLabel(earned)}</small>`
-      : '<span>Enter an amount from ₹1 to ₹9,99,99,999.</span>'
-    container.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.rate)===selected))
+    if(!Number.isSafeInteger(value)||!input.validity.valid) {
+      result.textContent='Enter an amount in whole rupees up to ₹9,99,99,999.'
+      return
+    }
+    const earned=earnedValue(value,current.rate)
+    const unlocked=membership(spend+value).current
+    const progress=unlocked===current?'':` This purchase would move you to ${unlocked.name}. You’d earn ${unlocked.rate}% on future orders.`
+    result.innerHTML=`<span>${current.rate}% GoldBack</span><strong>${money(earned)}</strong>
+      <small>${pointsLabel(earned)}</small>
+      <p>That’s ${money(earned)} off a future order.${progress}</p>`
   }
-  input.oninput=calc
-  container.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.rate);calc()})
+  input.addEventListener('input',calc)
   calc()
 }
 export function purchaseRequests(){

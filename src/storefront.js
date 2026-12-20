@@ -9,7 +9,7 @@ import {media} from './catalogue.js'
 import {catalogueDate,products} from './pricing.js'
 import {serviceRoutes, mountServices} from './services.js'
 import {mountStudio} from './studios.js'
-import {bagCount, bagEstimate, mountCommerce, watchBag} from './commerce.js'
+import {bagCount, bagEstimate, mountCommerce, watchBag, rewardsBalance} from './commerce.js'
 import {mountGifts, mountSearch} from './discovery.js'
 import {mountPiece, mountShortlist, mountTable, bindPieceCards, syncHearts} from './shop.js'
 import {icon, pieceCard, breadcrumbs, discoveryEdits, escapeHTML, href, indexCollections, materialChoices, money, mountDiscovery, pieceTypes} from './view.js'
@@ -445,7 +445,7 @@ function render(shouldFocus = true, animateRoute = false) {
       break
     case 'account': mountAccount(content,{products,route:activeRoute,notify}); break
     case 'search': mountSearch(content, {route: activeRoute, products}); break
-    case 'services': cleanup = mountServices(content, {route:activeRoute, media, products, bag:bagEstimate(products)}); break
+    case 'services': cleanup = mountServices(content, {route:activeRoute, media, products, bag:bagEstimate(products), member:rewardsBalance()}); break
     case 'journal': mountJournal(content,activeRoute); break
     case 'care': customerCare(content,activeRoute); break
     case 'bag':

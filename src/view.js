@@ -86,7 +86,7 @@ export function pieceCard(product, link, image = product.finishes[0].images[0], 
   link=base+(fields.size?'?'+fields:'')
   const price=quoteFor(product,{...selection,origin}).total
   const safeName = escapeHTML(product.name)
-  const basis=product.material==='gold'?'':origin==='natural'?'Natural':'Lab-grown'
+  const basis=price===null||product.material==='gold'?'':origin==='natural'?'Natural':'Lab-grown'
   const estimate=`<span class="piece-card__price">${money(price)}</span>${basis?`<small class="card-basis">${basis}</small>`:''}`
   const finish = product.finishes.find(f => f.images.includes(image)) || product.finishes[0]
   const saved = Boolean(savedPieces(product)[0])
@@ -99,13 +99,10 @@ export function pieceCard(product, link, image = product.finishes[0].images[0], 
       </div>
       <div class="piece-card__info">
         <h3>${safeName}${reference}</h3>
-        ${compact?estimate:''}
+        <div class="piece-card__amount">${estimate}</div>
       </div>
     </a>
-    ${compact ? '' : `<button type="button" class="card-estimate" data-card-quote aria-haspopup="dialog" title="${price?'View quote':'Request a quote'}">
-      <span class="visually-hidden">${price?'View quote':'Request a quote'} for ${safeName} · </span>${estimate}${icon('down',14)}
-    </button>
-    <div class="card-tools">
+    ${compact ? '' : `<div class="card-tools">
       <button type="button" class="card-heart" aria-pressed="${saved}" aria-label="Save ${safeName} to shortlist">${icon('heart',19)}</button>
       <div class="card-colours" role="group" aria-label="Gold colour for ${safeName}">
         ${product.finishes.map(f => `<button type="button" aria-label="Preview ${f.label.toLowerCase()} for ${safeName}" title="${f.label}" data-colour="${f.id}" aria-pressed="${f === finish}"><span class="metal-dot metal-dot--${f.id}"></span></button>`).join('')}
@@ -251,6 +248,9 @@ const materialArt = {
 }
 
 function materialPhoto(media, item, decorative = false) {
+  if (decorative && item.id!=='other') {
+    return `<div class="material-object"><span class="bloom-object bloom-${item.id}" aria-hidden="true"></span></div>`
+  }
   const isPanel = Object.hasOwn(materialArt, item.id)
   const image = isPanel ? media.materials : item.id === 'diamonds' ? media.solitaire : media.custom
   const description = materialArt[item.id] || 'Working gold at a jeweller’s bench'

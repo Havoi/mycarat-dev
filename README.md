@@ -9,6 +9,8 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 | Try this | Route after the storefront URL |
 | --- | --- |
 | Open GoldBack balance, history and redemption | `#/wallet` |
+| Understand membership and estimate rewards | `#/services/goldback` |
+| Browse by material | `#/shop?by=material` |
 | Try a budget, grade or gold purity | `#/customise-price` |
 | Try a finish or engraving | `#/customise-design` |
 | Explore a ring | `#/piece/baguette-brilliance-half-eternity-ring` |
@@ -20,6 +22,16 @@ In Shopify, open the theme connected to **Havoi/mycarat-dev → main** and selec
 | Revisit a sample order | `#/orders` |
 
 Start with **Shop rings**, add a piece to the bag, apply some GoldBack and continue. Select **Fill example** at delivery, add a gift note, choose a payment schedule and confirm the preview order. Open Wallet to inspect the activity. To try aftercare, go to Orders and use **Preview next stage** through delivery. Choose **Repairs, returns and resizing** to start with that piece.
+
+## Bloom 0.3.0
+
+The opening campaign keeps the original hand and flower photograph. The category and finish controls use matching jewellery photographs. The original campaign lettering is paired with Newsreader for product names and Plus Jakarta Sans for controls. The font licences are in `assets/`.
+
+Open a product to see **View quote**. Cards and quick views show the price only. On phones **Consult** and **Add to bag** stay visible above the bottom safe area from the first screen. They move out of the way of an on-screen keyboard. To compare with buttons that appear below the price first, open **Theme settings → Product pages → Mobile purchase buttons**. In the local preview, use `/?purchase=inline#/piece/baguette-brilliance-half-eternity-ring`.
+
+Use **Price options** next to Gold colour to try a different purity or set a budget. Open **Engraving & design** for lettering and the design studio. The campaign tiles for both tools stay on Home.
+
+The sample member starts with ₹87,000 of annual eligible spend. The preview uses the [GoldBack membership levels](https://mycarat.in/pages/goldback) and credits whole rupees at the current rate after redemption. Confirmed preview orders increase eligible spend for subsequent purchases. The backend will supply the loyalty period, eligible total, rounding and rate.
 
 ## Shopify setup
 
@@ -36,7 +48,7 @@ See [GitHub integration](https://shopify.dev/docs/storefronts/themes/tools/githu
 Install Node.js and run `npm ci`. Use `npm run build` after changes in `src/` and include the rebuilt `assets/bloom.js` and `assets/bloom.css` in commits. Shopify reads the compiled theme directly.
 
 - `npm run preview` runs the local LiquidJS fixture on http://127.0.0.1:4391/. Shopify provides its own Liquid runtime and pagination.
-- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`. The tests check catalogue estimates and request-only items, mobile discovery, customisation, checkout, aftercare, appointments, exchange and native Shopify routes.
+- `npx playwright install chromium webkit` installs the test browsers. Run `npm test` with `ENGINE` set to `chromium`, `chrome` or `webkit`. The tests check catalogue estimates and request-only items, mobile discovery, product cards and actions, membership changes, customisation, checkout, aftercare, appointments, exchange and native Shopify routes.
 - Use Shopify CLI for `shopify theme check` and `shopify theme package`.
 
 ## Integration boundaries

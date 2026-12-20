@@ -20,10 +20,10 @@ function entryMarkup(entry) {
 export function mountWallet(container,{products,route,notify}) {
   let filter = 'all'
   function draw() {
-    const {available,entries} = rewardsBalance()
+    const {available,entries,membership} = rewardsBalance()
     const bag = bagEstimate(products)
     const ctx = contextFor(route,products,bag)
-    const totals = rewardTotals(bag,available,paymentPreferences().goldback)
+    const totals = rewardTotals(bag,available,paymentPreferences().goldback,membership.current.rate)
     const used = totals.used
     const source = ctx.piece ? ctx.path : route.params.get('from')==='account'?'#/account':bag!==0?'#/bag':'#/shop'
     const action = used ? 'Edit redemption' : 'Redeem GoldBack'

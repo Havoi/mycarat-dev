@@ -1,7 +1,7 @@
 import {icon, breadcrumbs, escapeHTML as esc, href, money, sheet, downloadText} from './view.js'
 import {profile,profileKey,savedPieces, readEstimates, removeEstimate, rememberPreferences, recentPieces, clearRecentPieces} from './preferences.js'
 import {quoteFor, catalogueDate, originName} from './pricing.js'
-import {quoteSheet, choicesFor} from './personalise.js'
+import {choicesFor} from './personalise.js'
 import {requests} from './requests.js'
 import {orderCount, addToBag, rewardsBalance} from './commerce.js'
 import {mailDraft, whatsappDraft} from './contact.js'
@@ -84,7 +84,7 @@ function library(container,products,notify,example=false){
       <div class="quote-heading"><span>Saved ${date}</span><button class="link-button" data-discard="${q.time}" type="button">Remove</button></div>
       <a class="panel-piece" href="${esc(quotePath(p,q))}"><img src="${finish.images[0].src}" width="96" height="96" alt="">
       <div><h2>${esc(p.name)}</h2><p>${esc(choicesFor(p,q))}</p></div></a>
-      <p class="quote-figure">${money(quote.total)} <button type="button" class="link-button" data-estimate="${q.time}">View quote ${icon('right',15)}</button></p>
+      <p class="quote-figure">${money(quote.total)} <a class="text-link" data-estimate="${q.time}" href="${esc(href('#/piece/'+p.id,{...attrs(q),panel:'quote'}))}">Open quote ${icon('right',15)}</a></p>
       ${q.total!==quote.total?`<p class="small-print">Originally saved at ${money(q.total)}</p>`:''}
       <div class="pair-actions">
         <a class="button button--outline" href="${esc(quotePath(p,q))}">Edit design</a>
@@ -115,7 +115,7 @@ function library(container,products,notify,example=false){
     if(!button)return
     if(button.hasAttribute('data-compare-quotes'))return compareQuotes(root,entries)
     if(button.hasAttribute('data-compare-example'))return demonstrate()
-    const item=entries.find(({q})=>q.time===Number(button.dataset.estimate||button.dataset.discard||button.dataset.quoteBag))
+    const item=entries.find(({q})=>q.time===Number(button.dataset.discard||button.dataset.quoteBag))
     if (!item)return
     if(button.hasAttribute('data-discard')){
       const confirm=sheet(root,'Remove saved quote?','confirm-quote',`<p>This removes this design and its inscription from your saved quotes. Pieces in your bag are kept.</p><button type="button" class="button" data-confirm>Remove quote</button><button type="button" class="link-button" data-close>Keep it</button>`)
@@ -132,7 +132,7 @@ function library(container,products,notify,example=false){
       if(!button.isConnected)return
       button.outerHTML=`<a class="button" href="#/bag">View bag ${icon('arrow',16)}</a>`
       notify('Saved design added to your bag.')
-    } else quoteSheet(root,item.p,item.q)
+    }
   }
 }
 

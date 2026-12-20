@@ -3,6 +3,7 @@ import {products, quoteFor, priceOptions, quoteReader, quoteRequest, gradeNames}
 import {snapshot} from '../src/quote-data.js'
 import {tradeValue} from '../src/value.js'
 import {money} from '../src/view.js'
+import {membership,goldback,orderRewards,rewardTotals} from '../src/goldback.js'
 
 assert.equal(new Set(products.map(p=>p.id)).size,417)
 assert.deepEqual(Object.keys(snapshot).sort(),products.map(p=>p.id).sort())
@@ -103,4 +104,25 @@ assert.equal(tradeValue({...trade,docs:'missing'}).net,47885)
 assert.equal(tradeValue({...trade,weight:.01}).net,0)
 assert.equal(tradeValue({...trade,rate:8000}).net,36500)
 for(const bad of [{weight:-1},{weight:NaN},{weight:0},{weight:Infinity},{purity:2},{rate:0},{rate:Infinity}])assert.equal(tradeValue({...trade,...bad}),null)
-console.log('Verified',products.length,'products,',options,'estimates and',needsReview,'individual grade requests, pricing races, errors, privacy and exchange math.')
+// The calculator and bag use the current rate. A completed order changes
+// future earnings, and only the part paid after redemption counts.
+for(const [spend,name,rate] of [[0,'Bronze',1],[49999,'Bronze',1],[50000,'Silver',2],[199999,'Silver',2],[200000,'Gold',3]]) {
+  const {current}=membership(spend)
+  assert.deepEqual([current.name,current.rate],[name,rate])
+}
+const member=goldback()
+assert.equal(member.available,1240)
+assert.equal(member.membership.spend,87000)
+const paid=rewardTotals(114240,member.available,1500,member.membership.current.rate)
+assert.deepEqual(paid,{limit:1240,used:1240,due:113000,earn:2260})
+const credit=orderRewards({created:Date.now(),id:'test',lines:[{name:'Ring'}]},paid)
+const upgraded=goldback(credit)
+assert.equal(upgraded.membership.spend,200000)
+assert.equal(upgraded.membership.current.name,'Gold')
+assert.equal(upgraded.membership.next,undefined)
+assert.equal(upgraded.available,2260)
+assert.equal(rewardTotals(10000,upgraded.available,0,upgraded.membership.current.rate).earn,300)
+assert.equal(rewardTotals(null,member.available,1240,2).used,0)
+assert.equal(rewardTotals(100,member.available,100,2).earn,0)
+
+console.log('Verified',products.length,'products,',options,'estimates and',needsReview,'individual grade requests, pricing races, errors, privacy, exchange and GoldBack membership.')

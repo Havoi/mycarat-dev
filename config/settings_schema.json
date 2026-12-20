@@ -3,7 +3,7 @@
     "name": "theme_info",
     "theme_name": "My Carat Bloom",
     "theme_author": "My Carat",
-    "theme_version": "0.2.1",
+    "theme_version": "0.3.0",
     "theme_documentation_url": "https://github.com/Havoi/mycarat-dev#readme",
     "theme_support_url": "https://github.com/Havoi/mycarat-dev/issues"
   },
@@ -15,6 +15,27 @@
         "id": "brand_name",
         "label": "Storefront name",
         "default": "My Carat"
+      }
+    ]
+  },
+  {
+    "name": "Product pages",
+    "settings": [
+      {
+        "type": "select",
+        "id": "purchase_position",
+        "label": "Mobile purchase buttons",
+        "default": "docked",
+        "options": [
+          {
+            "value": "docked",
+            "label": "Always visible at the bottom"
+          },
+          {
+            "value": "inline",
+            "label": "Below the price, then at the bottom"
+          }
+        ]
       }
     ]
   }

@@ -1,9 +1,20 @@
-/* A single wallet currency. The four objects are different controls elsewhere. */
-.bloom-object {display:inline-block;flex:none;aspect-ratio:1;background-image:var(--treasures);background-size:200% 200%;background-repeat:no-repeat;vertical-align:middle;pointer-events:none}
-.bloom-metal {background-position:left top}
-.bloom-coins {background-position:right top}
-.bloom-purse {background-position:left bottom}
-.bloom-diamond {background-position:right bottom}
+/* Two 3 × 2 photographic sheets. Keep the samples together to avoid a request per finish. */
+.bloom-object,.band-sample,.metal-dot {
+  display:inline-block;flex:none;aspect-ratio:1;vertical-align:middle;pointer-events:none;
+  background-image:var(--bloom-tools);background-size:300% 200%;background-repeat:no-repeat
+}
+.bloom-object {background-image:var(--bloom-materials)}
+.bloom-metal,.bloom-gold,.band-yellow,.metal-dot--yellow {background-position:left top}
+.bloom-diamonds,.band-rose,.metal-dot--rose {background-position:center top}
+.bloom-silver,.band-white,.metal-dot--white {background-position:right top}
+.bloom-loupe,.bloom-engraver,.bloom-sizer {background-image:var(--bloom-tools)}
+.bloom-gemstones,.bloom-loupe {background-position:left bottom}
+.bloom-coins,.bloom-gold-coins,.bloom-engraver {background-position:center bottom}
+.bloom-gold-bars,.bloom-sizer {background-position:right bottom}
+.band-sample {width:42px}
+.metal-dot {width:25px;height:25px;box-shadow:none;border:none;border-radius:0}
+.card-colours .metal-dot {width:22px;height:22px;border-radius:50%}
+.card-colours [aria-pressed=true] span {outline-offset:0}
 .goldback-page {max-width:1110px;padding-bottom:clamp(48px,9vw,110px)}
 .wallet-head {display:flex;gap:14px;align-items:center;justify-content:space-between;margin:clamp(20px,3.2vw,48px) 0 clamp(19px,3vw,34px)}
 .wallet-head h1,.reward-poster h1 {font:500 clamp(2.4rem,5vw,4.7rem)/1.02 var(--display);letter-spacing:-.045em;color:var(--ink)}
@@ -19,7 +30,7 @@
 .coin-portrait .icon {position:absolute;top:16%;right:16%;color:#a06c33}
 .coin-portrait .icon:last-child {top:12%;right:12%;color:#ba8440}
 .wallet-balance {display:block;margin:7px 0 2px;font:500 clamp(2.95rem,7vw,4.6rem)/1.08 var(--display);letter-spacing:-.05em;font-variant-numeric:lining-nums}
-.wallet-points,.reward-note,.reward-history small,.wallet-hint p,.reward-threshold {font:400 clamp(.79rem,1.25vw,.9rem)/1.5 var(--sans);color:var(--muted)}
+.wallet-points,.reward-note,.reward-history small,.wallet-hint p {font:400 clamp(.79rem,1.25vw,.9rem)/1.5 var(--sans);color:var(--muted)}
 .goldback-card .button,.reward-poster .button,.redeem-panel .button {display:inline-flex;gap:12px;margin-top:clamp(22px,4vw,40px);font-size:.9rem}
 .wallet-hint {margin:16px 2px 0}
 .wallet-hint .text-link,.wallet-back,.wallet-applied,.earn-link,.reward-earn .text-link {display:inline-flex;align-items:center;gap:4px;font-weight:530;font-size:.86rem;min-height:40px;text-decoration:none}
@@ -28,8 +39,8 @@
 .wallet-applied .icon:last-child {margin-left:5px}
 .activity h2,.reward-how h2,.reward-earn h2 {font:550 clamp(1.88rem,3vw,2.5rem)/1.1 var(--display);letter-spacing:-.025em}
 .activity-switch {display:flex;align-items:center;gap:8px;margin:13px 0 9px}
-.activity-switch button,.reward-tiers button {background:none;border:1px solid var(--line);border-radius:30px;color:var(--muted);font:500 .82rem/1.15 var(--sans);min-height:41px;padding:8px 17px}
-.activity-switch button[aria-pressed=true],.reward-tiers button[aria-pressed=true] {background:#f1e7f7;border-color:var(--wine);color:var(--garnet)}
+.activity-switch button {background:none;border:1px solid var(--line);border-radius:30px;color:var(--muted);font:500 .82rem/1.15 var(--sans);min-height:41px;padding:8px 17px}
+.activity-switch button[aria-pressed=true] {background:#f1e7f7;border-color:var(--wine);color:var(--garnet)}
 .reward-history {list-style:none;margin:0 0 18px;padding:0}
 .reward-row {display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;padding:17px 0;border-bottom:1px solid var(--line);font-size:.905rem}
 .reward-row>div:last-child {text-align:right;color:var(--wine);font-variant-numeric:tabular-nums}
@@ -69,16 +80,12 @@
 .reward-earn p,.reward-how li {font-size:.95rem;color:var(--muted)}
 .reward-earn label {font-weight:530;font-size:.875rem;margin-top:5px}
 .reward-earn input {width:100%;padding:13px;color:var(--ink)}
-.reward-tiers {display:grid;gap:9px;grid-template-columns:repeat(3,1fr);width:100%}
-.reward-tiers button {border-radius:16px;padding:11px 6px}
-.reward-tiers strong {display:block;font-weight:550;font-size:1.18rem;margin-top:5px}
 .earn-result {width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:16px 18px;background:var(--surface);border-radius:16px;color:var(--wine);font-size:.9rem}
 .earn-result strong {font:600 1.32rem var(--sans)}
 .earn-result small {color:var(--muted);grid-column:2;text-align:right}
 .reward-how .reward-note {margin:18px 0}
 @media(min-width:760px) {
   .wallet-layout,.rewards-spread {grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,90px)}
-  .reward-earn {grid-column:2;grid-row:1/span 2}
   .rewards-spread {row-gap:38px;margin-top:36px}
   .reward-poster h1 {font-size:clamp(3.1rem,5vw,4rem)}
 }
@@ -95,4 +102,75 @@
   .coin-portrait .icon:last-child {animation-delay:.5s}
   @keyframes coin-enter {from {translate:0 7px;rotate:4deg;opacity:0}}
   @keyframes coin-glint {from {scale:.2;opacity:0} 66% {scale:1.25}}
+}
+
+/* Explain status independently of the purchase example. */
+.rewards-spread {grid-template-columns:minmax(0,1fr);gap:clamp(30px,4vw,50px)}
+.reward-poster h1 {font-size:clamp(2.65rem,5vw,4.3rem);line-height:1;margin:.16em 0 .28em}
+.reward-poster p:not(.value-kicker) {width:min(69%,345px);font-size:clamp(.875rem,1.22vw,1rem);text-wrap:pretty}
+.reward-poster .button {min-height:46px;font-size:.91rem;margin-top:18px}
+.reward-poster .bloom-coins {width:36%;right:1%;bottom:11%}
+.rewards-page h2 {font:470 clamp(1.62rem,2.65vw,2.1rem)/1.13 var(--reading);letter-spacing:-.036em}
+.level-guide>p,.level-progress p,.member-benefits dd,.rewards-page .reward-earn p,.rewards-page .reward-how li {font-size:clamp(.89rem,1.3vw,.96rem);color:var(--muted);line-height:1.55;text-wrap:pretty}
+.level-guide>p {margin:8px 0 14px}
+.member-levels {border-spacing:0;width:100%;text-align:left;font-size:clamp(.81rem,1.3vw,.97rem)}
+.member-levels th,.member-levels td {padding:13px 9px;vertical-align:middle}
+.member-levels th {font-weight:600}
+.member-levels th:first-child {padding-left:12px}
+.member-levels thead th {font-size:clamp(.75rem,1.17vw,.85rem);color:var(--muted);padding-block:8px;font-weight:530;border-bottom:1px solid var(--line)}
+.member-levels tr>:last-child {text-align:right;padding-right:13px}
+.member-levels tbody tr>:last-child {font-size:1rem;font-weight:620;color:var(--wine)}
+.member-levels .level-current>* {background:linear-gradient(0deg,#f2e7fa,#f4eafa);color:var(--garnet)}
+.member-levels .level-current th {border-radius:13px 0 0 13px}
+.member-levels .level-current td:last-child {border-radius:0 13px 13px 0}
+.you-label {display:inline-block;font:600 .68rem/1.5 var(--sans);padding:2px 7px;border-radius:20px;background:var(--wine);color:white;vertical-align:middle;margin-left:3px}
+.level-progress {padding:19px 0;margin-top:6px;border-top:1px solid var(--line)}
+.level-progress>div {display:flex;align-items:baseline;gap:12px;justify-content:space-between;margin-bottom:5px}
+.level-progress strong {font:500 1.25rem var(--reading);letter-spacing:-.02em}
+.level-progress span {color:var(--muted);font-size:.76rem}
+.level-progress p {font-size:.85rem}
+.level-progress progress {width:100%;height:7px;display:block;margin:10px 0;border:none;appearance:none;border-radius:4px;overflow:hidden;background:var(--surface)}
+.level-progress progress::-webkit-progress-bar {background:var(--surface)}
+.level-progress progress::-webkit-progress-value {background:linear-gradient(90deg,var(--wine),#bd819e);border-radius:4px}
+.level-progress progress::-moz-progress-bar {background:var(--wine);border-radius:4px}
+.member-benefits {border-block:1px solid var(--line);font-size:.9rem}
+.member-benefits summary {display:flex;align-items:center;justify-content:space-between;min-height:53px;color:var(--wine);font-weight:600;list-style:none;cursor:pointer}
+.member-benefits summary::-webkit-details-marker {display:none}
+.member-benefits[open] svg {transform:rotate(45deg)}
+.member-benefits dl {margin:0 0 17px}
+.member-benefits dl>div {display:grid;grid-template-columns:4.2rem 1fr;gap:12px;padding:8px 0}
+.member-benefits dt {font-weight:580}
+.member-benefits dd {margin:0;font-size:.88rem}
+.rewards-page .reward-earn {gap:10px;min-width:0}
+.reward-earn .return-selection {width:100%;margin:6px 0}
+.reward-field {display:flex;width:100%;align-items:center;border:1px solid #ac93b2;border-radius:14px;min-height:48px;background:white;padding:0 14px;gap:8px}
+.reward-field:focus-within {outline:2px solid var(--wine);outline-offset:2px}
+.reward-field input {flex:1;min-width:0;padding:11px 0;font-size:1.12rem;border:0;outline:0}
+.reward-field input:focus-visible {outline:none}
+.earn-result p {grid-column:1/-1}
+.earn-result {gap:3px 12px}
+.earn-result small {grid-column:1;grid-row:2;text-align:left}
+.earn-result strong {font-size:1.36rem;grid-row:1/3;grid-column:2}
+.rewards-page .earn-result p {margin-top:8px;border-top:1px solid #e3d2e1;padding-top:10px;font-size:.84rem}
+@media(max-width:600px) {
+  .rewards-spread {gap:24px;margin-top:18px}
+  .reward-poster {padding-block:19px}
+  .member-levels tbody th,.member-levels tbody td {padding-block:11px}
+  .level-progress {padding:16px 0}
+}
+@media(max-width:355px){
+  .member-levels th,.member-levels td {font-size:.75rem;padding:12px 5px}
+  .member-levels th:first-child {padding-left:8px}
+  .member-levels tr>:last-child {padding-right:8px}
+  .you-label {font-size:.626rem;padding:2px 6px;margin-left:1px}
+  .reward-poster {padding:18px}
+  .reward-poster .bloom-coins {width:34%}
+}
+@media(min-width:790px){
+  .rewards-page .rewards-spread {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-areas:"cover guide" "earn guide" "help help"}
+  .rewards-spread .reward-poster {grid-area:cover}
+  .rewards-spread .level-guide {grid-area:guide;align-self:start}
+  .rewards-spread .reward-earn {grid-area:earn}
+  .rewards-spread .reward-how {grid-area:help;border-top:1px solid var(--line);padding-top:28px}
+  .rewards-page .how-steps {display:grid;grid-template-columns:1fr 1fr;gap:36px}
 }

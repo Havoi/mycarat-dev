@@ -42,9 +42,12 @@ export function quoteHeading(product){
     </fieldset>`:`<div class="price-line"><strong>${money(product.price)}</strong><span>Gold jewellery</span></div>`}
     <div class="quote-strip"><span data-quote-status role="status">Estimate · 17 Dec 2026</span>
       <button type="button" class="link-button" data-breakdown aria-haspopup="dialog">View quote ${icon('right',15)}</button>
-    </div>
-    ${hasStones?`<button type="button" class="grade-trigger" data-grades aria-haspopup="dialog">
-      ${icon('jewel',20)}<span>Diamond grade <strong data-grade-name></strong></span>${icon('right',17)}</button>`:''}`
+    </div>`
+}
+
+export function gradeControl(product){
+  return product.material==='gold'?'':`<button type="button" class="grade-trigger" data-grades aria-haspopup="dialog">
+      ${icon('jewel',20)}<span>Diamond grade <strong data-grade-name></strong></span>${icon('right',17)}</button>`
 }
 
 export function engravingEditor(prefs){
@@ -63,19 +66,21 @@ export function engravingEditor(prefs){
       </div>`
 }
 
-export function customise(product,prefs) {
+export function customise(product,prefs,singular) {
   const options=priceOptions(product)
   const diamond=product.material!=='gold'
   return `${sizing(product,prefs)}
-    <details class="piece-preferences"${(prefs.engraving||prefs.stone||prefs.shape||prefs.purity)?' open':''}>
+    <details class="piece-preferences"${(prefs.engraving||prefs.stone||prefs.shape)?' open':''}>
       <summary>Engraving &amp; design</summary>
       ${engravingEditor(prefs)}
-      <div class="piece-preferences__grid">
-        ${preference('purity','Gold purity',['9 KT','14 KT','18 KT','22 KT'],prefs,'As pictured')}
-        ${diamond && (options.shape || prefs.shape) ? preference('shape','Solitaire shape',shapes,prefs,'As pictured') : ''}
-        ${diamond ? preference('stone','Stone colour request',colours,prefs,'As pictured') : ''}
+      ${diamond?`<div class="piece-preferences__grid">
+        ${options.shape || prefs.shape ? preference('shape','Solitaire shape',shapes,prefs,'As pictured') : ''}
+        ${preference('stone','Stone colour request',colours,prefs,'As pictured')}
+      </div>`:''}
+      <div class="piece-service-links">
+        <a class="text-link" data-product-action="customise-design" href="#/customise-design">Open design studio ${icon('arrow',16)}</a>
+        <a class="text-link product-custom" data-product-action="custom" href="#/custom">Design a similar ${singular} ${icon('arrow',16)}</a>
       </div>
-      <a data-product-action="custom" class="text-link" href="#/custom">Request a different setting ${icon('arrow',17)}</a>
     </details>`
 }
 
@@ -147,18 +152,16 @@ export const choicesFor = (product,selection) => [
   preferenceSummary(selection.preferences),
 ].filter(Boolean).join(' / ')
 
-export function quoteSheet(container, product, selection, active) {
+function quoteSheet(container, product, selection, active) {
   const quote=active || quoteFor(product,selection)
   const finish=product.finishes.find(f=>f.id===selection.metal)||product.finishes[0]
   const attrs={piece:product.id,metal:selection.metal,origin:selection.origin,spec:rememberPreferences(selection.preferences)}
   const choices=choicesFor(product,selection)
-  const productPage=container.querySelector('.product-layout') || container.closest('.product-layout')
-  const customiseLink=productPage?'':`<a class="text-link quote-customise" href="${esc(href('#/piece/'+product.id,{from:location.hash,metal:attrs.metal,origin:attrs.origin,spec:attrs.spec}))}">Personalise this piece</a>`
   if(quote.basis==='request') {
     return sheet(container,'Request a quote','quote-panel',`
       <div class="panel-piece"><img width="84" height="84" src="${finish.images[0].src}" alt=""><div><h3>${esc(product.name)}</h3><p>${esc(choices)}</p></div></div>
       <p>This selection needs an individual quote. Send your choices to the jeweller for current gold, stone, making and tax details.</p>
-      <a class="button" href="${esc(href('#/consult',{...attrs,reason:'quote'}))}">Request a confirmed quote ${icon('arrow',18)}</a>${customiseLink}`)
+      <a class="button" href="${esc(href('#/consult',{...attrs,reason:'quote'}))}">Request a confirmed quote ${icon('arrow',18)}</a>`)
   }
   const lines=quote.components
   const check=quote.review.length?'Confirm '+quote.review.join(', ')+' separately.':''
@@ -180,7 +183,7 @@ export function quoteSheet(container, product, selection, active) {
     </div>
     <p class="quote-notice" role="status"></p>
     <label class="share-fallback" hidden>Copy this estimate<textarea readonly rows="5"></textarea></label>
-    <div class="quote-related">${customiseLink}<a class="text-link" href="#/quotes">See saved quotes</a></div>`)
+    <div class="quote-related"><a class="text-link" href="#/quotes">See saved quotes</a></div>`)
   const notice=dialog.querySelector('.quote-notice')
   dialog.querySelector('[data-quote-download]').onclick=()=>{
     downloadText('My-Carat-'+product.sourceId+'-estimate.txt', body)
@@ -248,6 +251,7 @@ export function attachDesign(container,product,getSelection,change) {
   function update(){
     caption()
     const selection=getSelection()
+    field('[data-purity-name]').textContent=selection.preferences.purity || '18 KT'
     const name=field('[data-grade-name]')
     if(name)name.textContent=selection.preferences.manual || selection.preferences.grade || 'Classic'
     const diamond=product.material!=='gold'

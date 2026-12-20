@@ -3,9 +3,9 @@ import {paymentPreferences, setPayment} from './value.js'
 import {rewardTotals} from './goldback.js'
 
 export function redeemSheet(container,{readBalance,readTotal,after}) {
-  const {available} = readBalance()
+  const {available,membership} = readBalance()
   const total = readTotal()
-  const {limit,used} = rewardTotals(total,available,paymentPreferences().goldback)
+  const {limit,used} = rewardTotals(total,available,paymentPreferences().goldback,membership.current.rate)
   if (!limit) {
     return sheet(container,'Redeem GoldBack','redeem-panel',`
       <span class="bloom-object bloom-coins" aria-hidden="true"></span>
